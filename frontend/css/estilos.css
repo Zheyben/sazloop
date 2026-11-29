@@ -30,7 +30,7 @@ em { font-weight: 400; }
 .cabecera { position: sticky; top: 0; z-index: 10; background: var(--crema); border-bottom: 1px solid rgba(24, 58, 43, .12); }
 .barra { min-height: 84px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2rem; }
 .marca { display: inline-flex; align-items: center; gap: .43rem; font-weight: 800; letter-spacing: -.055em; font-size: 1.6rem; color: var(--bosque); text-decoration: none; line-height: 1; white-space: nowrap; }
-.marca-simbolo { display: inline-grid; place-items: center; width: 1.18em; height: 1.18em; color: var(--bosque); background: var(--menta); border-radius: 50%; font-size: 1.05em; font-weight: 400; }
+.marca-simbolo { display: inline-grid; place-items: center; width: 1.18em; height: 1.18em; color: var(--bosque); background: var(--menta); border-radius: 50%; font-size: 1.05em; font-weight: 400; font-variant-emoji: text; }
 .marca-punto { color: #c96a39; }
 .menu-escritorio { display: flex; align-items: center; justify-self: center; gap: clamp(1.2rem, 3vw, 3rem); }
 .ingreso-escritorio { justify-self: end; }
@@ -69,7 +69,7 @@ h1 em, h2 em { color: var(--hoja); }
 .ilustracion { width: min(104%, 580px); position: relative; transform: rotate(3deg) translateY(8px); filter: drop-shadow(0 20px 17px rgba(97, 65, 42, .16)); }
 .arte-etiqueta { position: absolute; top: 10%; right: -6%; display: flex; align-items: center; gap: .7rem; padding: .8rem 1.1rem; border: 1px solid rgba(24, 58, 43, .1); border-radius: .75rem; background: var(--marfil); box-shadow: 0 13px 25px rgba(66, 56, 38, .11); font-size: .8rem; line-height: 1.3; transform: rotate(9deg); }
 .arte-etiqueta strong { font-size: 1rem; }
-.arte-etiqueta-icono { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--menta); font-size: 1.4rem; }
+.arte-etiqueta-icono { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--menta); font-size: 1.4rem; font-variant-emoji: text; }
 .seccion { padding-block: clamp(5rem, 9vw, 8rem); }
 .eyebrow { margin: 0 0 1.2rem; font-size: .78rem; font-weight: 850; letter-spacing: .14em; color: var(--hoja); }
 h2 { font-size: clamp(2.8rem, 4.5vw, 4.6rem); }
@@ -119,7 +119,7 @@ h2 { font-size: clamp(2.8rem, 4.5vw, 4.6rem); }
 .locales-visual { position: relative; min-height: 400px; display: grid; place-items: center; }
 .locales-visual-orbita { position: absolute; width: 360px; height: 360px; border: 1px dashed #81a173; border-radius: 50%; transform: rotate(20deg) scaleX(1.22); }
 .locales-tarjeta { position: relative; display: flex; flex-direction: column; width: min(100%, 330px); min-height: 310px; padding: 2rem; border-radius: 1.4rem; background: var(--menta); color: var(--bosque-oscuro); transform: rotate(7deg); box-shadow: 0 25px 45px rgba(0, 0, 0, .2); }
-.locales-icono { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 1px solid var(--bosque); border-radius: 50%; font-size: 1.8rem; line-height: 1; }
+.locales-icono { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 1px solid var(--bosque); border-radius: 50%; font-size: 1.8rem; line-height: 1; font-variant-emoji: text; }
 .locales-tarjeta-titulo { margin-top: auto; font-family: var(--serif); font-size: 2.25rem; line-height: 1.1; letter-spacing: -.04em; }
 .locales-tarjeta-linea { height: 1px; background: #87a17a; margin-block: 1.4rem .75rem; }
 .locales-tarjeta-pie { font-size: .75rem; font-weight: 800; letter-spacing: .03em; }

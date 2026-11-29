@@ -37,7 +37,7 @@ h3 { color: var(--bosque); }
   background: var(--crema); border-bottom: 1px solid rgba(24, 58, 43, .12);
 }
 .marca-app { display: inline-flex; align-items: center; gap: .4rem; color: var(--bosque); text-decoration: none; font-size: 1.55rem; font-weight: 800; letter-spacing: -.055em; line-height: 1; }
-.marca-icono { display: inline-grid; place-items: center; width: 1.18em; height: 1.18em; background: var(--menta); border-radius: 50%; font-weight: 400; }
+.marca-icono { display: inline-grid; place-items: center; width: 1.18em; height: 1.18em; background: var(--menta); border-radius: 50%; font-weight: 400; font-variant-emoji: text; }
 .marca-punto { color: #c96a39; margin-left: -.4rem; }
 .enlace-cabecera { font-size: .9rem; font-weight: 700; }
 main { width: min(100% - 3rem, 1160px); margin-inline: auto; padding-block: clamp(2rem, 6vw, 5rem) 5rem; }
@@ -80,7 +80,9 @@ button, .boton-app {
   padding: .72rem 1.3rem; color: #fff; background: var(--bosque); border: 1px solid var(--bosque);
   border-radius: 100px; text-decoration: none; font-weight: 750;
 }
-button:hover, .boton-app:hover { background: #28553a; color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  button:hover, .boton-app:hover { background: #28553a; color: #fff; }
+}
 button.secundario, .boton-claro { background: transparent; color: var(--bosque); }
 button.secundario:hover, .boton-claro:hover { background: #e9f0dd; color: var(--bosque); }
 button:disabled { opacity: .55; cursor: not-allowed; }

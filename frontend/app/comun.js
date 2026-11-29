@@ -80,13 +80,14 @@ function dialogoAbierto() {
 }
 
 /** Alerta modal de SweetAlert2, con el verde de la marca. */
-export async function notificar({ icon = 'info', title, text, confirmButtonText } = {}) {
+export async function notificar({ icon = 'info', title, text, confirmButtonText, proteger = false } = {}) {
   const aviso = [title, text].filter(Boolean).join('\n');
   if (!globalThis.Swal) {
     if (icon !== 'success') alert(aviso);
     return { isConfirmed: true };
   }
   const dialogo = dialogoAbierto();
+  const abierta = Date.now();
   return Swal.fire({
     icon,
     title,
@@ -95,29 +96,33 @@ export async function notificar({ icon = 'info', title, text, confirmButtonText 
     confirmButtonColor: COLOR_BOTON,
     cancelButtonColor: '#6b7280',
     heightAuto: false,
-    ...(dialogo ? { target: dialogo } : {})
+    ...(dialogo ? { target: dialogo } : {}),
+    // En la tablet el toque que abre la alerta vuelve a caer encima y la cierra. Durante un instante ese toque no cuenta.
+    ...(proteger ? { allowOutsideClick: () => Date.now() - abierta > 700 } : {})
   });
 }
 
-export function notificarError(error, titulo) {
+export function notificarError(error, titulo, proteger = false) {
   const texto = textoDe(error);
   if (esFalloDeRed(texto)) {
     return notificar({
       icon: 'error',
       title: 'Sin conexión',
-      text: 'Parece que no tienes internet. Revisa tu conexión y vuelve a intentarlo.'
+      text: 'Parece que no tienes internet. Revisa tu conexión y vuelve a intentarlo.',
+      proteger
     });
   }
   const esAviso = /revisa|elige|ingresa|incluye|indica|acepta|quita|supera|al menos|no puede|válid/i.test(texto);
   return notificar({
     icon: esAviso ? 'warning' : 'error',
     title: titulo || (esAviso ? 'Revisa la información' : 'No se pudo completar'),
-    text: texto
+    text: texto,
+    proteger
   });
 }
 
-export function notificarExito(titulo, texto) {
-  return notificar({ icon: 'success', title: titulo, text: texto });
+export function notificarExito(titulo, texto, proteger = false) {
+  return notificar({ icon: 'success', title: titulo, text: texto, proteger });
 }
 
 /** Confirmación breve, sin tapar el formulario. */

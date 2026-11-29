@@ -26,7 +26,7 @@
 .panel-historia h1 { max-width: 12ch; margin: 0 0 2rem; font-size: clamp(3rem, 5vw, 5rem); }
 .panel-historia h1 em { color: var(--hoja); transition: color .35s ease; }
 .historia-contenido > p:not(.etiqueta) { max-width: 38ch; margin: 0; padding-left: 1.25rem; border-left: 2px solid currentColor; color: var(--secundario); font-size: 1.08rem; line-height: 1.8; }
-.historia-marca { position: absolute; z-index: 0; right: -1.3rem; bottom: -5.5rem; color: rgba(49, 92, 61, .13); font: 400 clamp(15rem, 27vw, 26rem)/1 var(--sans); user-select: none; pointer-events: none; }
+.historia-marca { position: absolute; z-index: 0; right: -1.3rem; bottom: -5.5rem; color: rgba(49, 92, 61, .13); font: 400 clamp(15rem, 27vw, 26rem)/1 var(--sans); font-variant-emoji: text; user-select: none; pointer-events: none; }
 .modo-empresa .panel-historia { color: #fff; background: var(--bosque); }
 .modo-empresa .panel-historia h1, .modo-empresa .panel-historia .etiqueta { color: #fff; }
 .modo-empresa .panel-historia h1 em { color: var(--menta); }

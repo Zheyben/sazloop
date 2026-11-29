@@ -372,6 +372,37 @@ test('si cancelar falla, muestra el motivo del servidor', async () => {
   assert.ok(pagina.alertas.some(a => a.title === 'No se pudo cancelar la compra'));
 });
 
+test('al dejar un contador en 0 se quita esa línea y, si era la última, el pedido', async () => {
+  pagina.window.sessionStorage.setItem(CLAVE, JSON.stringify([
+    { clave: 'solo', ofertaId: 10, lineas: [{ varianteId: 101, cantidad: 1 }] },
+    { clave: 'dos', ofertaId: 10, lineas: [{ varianteId: 101, cantidad: 2 }, { varianteId: 102, cantidad: 1 }] }
+  ]));
+  const { montarCompras } = await import('../app/compras.js');
+  montarCompras(CONSUMIDOR);
+  await esperar();
+
+  const grande = cantidades(pedidosDisponibles()[1])[1];
+  escribir(grande, '0');
+  await esperar();
+  assert.deepEqual(carritoGuardado()[1].lineas, [{ varianteId: 101, cantidad: 2 }]);
+  assert.equal(cantidades(pedidosDisponibles()[1]).length, 1, 'la talla en cero ya no se muestra');
+  assert.equal(pagina.$('#contador-carrito').textContent, '2');
+
+  clic(pedidosDisponibles()[0].querySelector('.detalle-menos'));
+  await esperar();
+  assert.deepEqual(carritoGuardado().map(p => p.clave), ['dos']);
+  assert.equal(pagina.$$('.carrito-pedido').length, 1);
+  assert.equal(pagina.$('#contador-carrito').textContent, '1');
+
+  const menos = pedidosDisponibles()[0].querySelector('.detalle-menos');
+  clic(menos);
+  clic(pedidosDisponibles()[0].querySelector('.detalle-menos'));
+  await esperar();
+  assert.equal(carritoGuardado(), null);
+  assert.match(pagina.$('#carrito').textContent, /Tu carrito está vacío/);
+  assert.equal(pagina.$('#contador-carrito').hidden, true);
+});
+
 test('no hubo errores de JavaScript en la página', () => {
   assert.deepEqual(pagina.errores, []);
 });

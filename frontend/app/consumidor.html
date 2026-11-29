@@ -23,7 +23,7 @@
       <p>Encuentra un pack sorpresa disponible para ti.</p>
     </div>
     <!-- 3. El ícono decorativo hace un giro de entrada sutil con 1 segundo de retraso -->
-    <span class="bienvenida-marca animate__animated animate__rotateIn " aria-hidden="true">✳</span>
+    <span class="bienvenida-marca animate__animated animate__rotateIn " aria-hidden="true">✳︎</span>
   </section>
 
   <!-- 4. Los resultados suben desde abajo después del saludo (delay-1s) para guiar la vista del usuario -->
@@ -38,6 +38,8 @@
     <div id="lista" class="grid-packs" aria-label="Packs disponibles"></div>
   </section>
 </main>
-<dialog id="detalle" class="detalle-pack" aria-label="Detalle del pack"></dialog>
+<dialog id="detalle" class="detalle-pack" aria-label="Detalle del pack">
+  <button type="button" class="detalle-fondo" aria-label="Cerrar detalle"></button>
+</dialog>
 </body>
 </html>

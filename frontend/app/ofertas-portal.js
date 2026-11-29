@@ -68,6 +68,7 @@ function pedirUbicacion() {
   });
 }
 
+
 function iconoDato(tipo) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -89,6 +90,19 @@ export function iniciarOfertas(usuario, limite = null) {
   const formulario = document.querySelector('#filtros');
   const lista = document.querySelector('#lista');
   const detalle = document.querySelector('#detalle');
+  if (!detalle?.open) document.documentElement.classList.remove('con-detalle');
+  detalle?.addEventListener('close', () => {
+    detalle.replaceChildren();
+    document.documentElement.classList.remove('con-detalle');
+  });
+  detalle?.addEventListener('click', evento => {
+    if (!detalle.open || evento.target.closest('.detalle-marco, .swal2-container')) return;
+    detalle.close();
+  });
+  detalle?.addEventListener('touchmove', evento => {
+    if (!detalle.open || evento.target.closest('.detalle-marco')) return;
+    evento.preventDefault();
+  }, { passive: false });
   const panelFiltros = document.querySelector('#panel-filtros');
   const alternarFiltros = document.querySelector('#alternar-filtros');
   const contadorFiltros = document.querySelector('#contador-filtros');
@@ -184,7 +198,7 @@ export function iniciarOfertas(usuario, limite = null) {
     const stock = disponibles.reduce((s, v) => s + v.stockDisponible, 0);
     return el('article', { className: 'tarjeta-pack' },
       el('div', { className: 'pack-visual' },
-        el('span', { className: 'pack-visual-marca', ariaHidden: 'true', textContent: '✳' }),
+        el('span', { className: 'pack-visual-marca', ariaHidden: 'true', textContent: '✳︎' }),
         el('span', { className: 'pack-visual-stock', textContent: `${stock} uds.` }),
         el('span', { className: 'pack-visual-calificacion', textContent: `★  ${o.calificacion != null ? Number(o.calificacion).toFixed(1) : '-'}` })),
       el('div', { className: 'pack-contenido' },
@@ -212,10 +226,23 @@ export function iniciarOfertas(usuario, limite = null) {
       if (!detalle.isConnected) return;
       const avisoDetalle = el('p', { className: 'detalle-aviso', role: 'status', ariaLive: 'polite' });
       const total = el('strong', { className: 'detalle-total', ariaLive: 'polite' });
+      const elegidas = new Map(o.variantes.map(v => [v.id, 0]));
       const filas = o.variantes.map(v => {
         const campo = el('input', { type: 'number', min: 0, max: v.stockDisponible,
-          value: 0, name: 'v' + v.id,
+          value: 0, name: 'v' + v.id, inputMode: 'numeric',
           disabled: v.stockDisponible === 0, ariaLabel: `Cantidad de ${tamanios[v.tamanio] || v.tamanio}` });
+        const fijar = siguiente => {
+          const cantidad = Math.trunc(Number(siguiente));
+          const limitada = Number.isInteger(cantidad) ? Math.max(0, Math.min(v.stockDisponible, cantidad)) : Number.NaN;
+          elegidas.set(v.id, limitada);
+          if (Number.isInteger(limitada)) campo.value = String(limitada);
+          actualizarTotal();
+        };
+        campo.addEventListener('input', () => {
+          const cantidad = Math.trunc(Number(campo.value));
+          elegidas.set(v.id, Number.isInteger(cantidad) ? cantidad : Number.NaN);
+          actualizarTotal();
+        });
         const fila = el('div', { className: 'detalle-variante' },
           el('div', { className: 'detalle-variante-info' },
             el('strong', { textContent: tamanios[v.tamanio] || v.tamanio }),
@@ -224,55 +251,76 @@ export function iniciarOfertas(usuario, limite = null) {
             el('small', { textContent: `${v.stockDisponible} disponibles` })),
           el('div', { className: 'detalle-cantidad' },
             el('button', { type: 'button', className: 'detalle-cantidad-boton detalle-menos', ariaLabel: `Quitar una unidad de ${tamanios[v.tamanio] || v.tamanio}`, disabled: v.stockDisponible === 0,
-              onclick: () => { campo.value = Math.max(0, Math.min(v.stockDisponible, Math.trunc(Number(campo.value) || 0) - 1)); actualizarTotal(); } }),
+              onclick: () => fijar((Number.isInteger(elegidas.get(v.id)) ? elegidas.get(v.id) : 0) - 1) }),
             campo,
             el('button', { type: 'button', className: 'detalle-cantidad-boton detalle-mas', ariaLabel: `Añadir una unidad de ${tamanios[v.tamanio] || v.tamanio}`, disabled: v.stockDisponible === 0,
-              onclick: () => { campo.value = Math.min(v.stockDisponible, Math.max(0, Math.trunc(Number(campo.value) || 0)) + 1); actualizarTotal(); } })));
+              onclick: () => fijar((Number.isInteger(elegidas.get(v.id)) ? elegidas.get(v.id) : 0) + 1) })));
         return fila;
       });
-      const form = el('form', { id: 'formulario-detalle-pack', className: 'detalle-formulario' }, ...filas);
+      const form = el('form', { id: 'formulario-detalle-pack', className: 'detalle-hoja' });
+      const variantes = el('div', { className: 'detalle-formulario' }, ...filas);
+      function cantidades() {
+        return o.variantes.map(v => ({ variante: v, cantidad: elegidas.get(v.id) }));
+      }
       function actualizarTotal() {
-        const lineas = o.variantes.map(v => ({ variante: v, cantidad: Number(form.elements['v' + v.id].value) }));
+        const lineas = cantidades();
         const valido = lineas.every(l => Number.isInteger(l.cantidad) && l.cantidad >= 0 && l.cantidad <= l.variante.stockDisponible);
         total.textContent = valido ? dinero(lineas.reduce((s, l) => s + l.cantidad * Number(l.variante.precioDescuento), 0)) : 'Revisa las cantidades';
         filas.forEach((fila, i) => fila.classList.toggle('seleccionada', lineas[i].cantidad > 0));
         return valido;
       }
-      form.addEventListener('input', actualizarTotal);
-      actualizarTotal();
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        if (!actualizarTotal()) {
-          avisoDetalle.textContent = 'Revisa las cantidades disponibles.';
-          void notificarError('Revisa las cantidades disponibles.', 'No se pudo añadir');
-          return;
-        }
-        const lineas = o.variantes.map(v => ({ varianteId: v.id, cantidad: Number(form.elements['v' + v.id].value) }))
-          .filter(l => l.cantidad > 0);
-        if (!lineas.length || lineas.some(l => !Number.isInteger(l.cantidad))) {
-          avisoDetalle.textContent = 'Elige al menos una unidad válida.';
-          void notificarError('Elige al menos una unidad válida.', 'No se pudo añadir');
-          return;
-        }
-        const previos = leerCarrito(usuario.id);
-        const acumuladas = new Map();
-        for (const pedido of previos.filter(p => p.ofertaId === o.id)) {
-          for (const linea of pedido.lineas) acumuladas.set(linea.varianteId,
+      let gesto = 0;
+      let pulsacion = null;
+      function agregarAlCarrito(e) {
+        const tactil = e?.type === 'click' || e?.type === 'pointerup';
+        if (e?.type === 'pointerup' && e.pointerType === 'mouse' && e.button > 0) return;
+        if (e?.type === 'submit') e.preventDefault();
+        if (tactil) e.stopPropagation();
+        const ahora = Date.now();
+        if (tactil && ahora - gesto < 700) return;
+        if (tactil) gesto = ahora;
+        const despues = accion => { if (tactil) setTimeout(accion, 0); else accion(); };
+        const avisar = texto => {
+          avisoDetalle.textContent = texto;
+          despues(() => { void notificarError(texto, 'No se pudo añadir', true); });
+        };
+        try {
+          if (!actualizarTotal()) {
+            avisar('Revisa las cantidades disponibles.');
+            return;
+          }
+          const lineas = cantidades()
+            .filter(l => Number.isInteger(l.cantidad) && l.cantidad > 0)
+            .map(l => ({ varianteId: l.variante.id, cantidad: l.cantidad }));
+          if (!lineas.length) {
+            avisar('Elige al menos una unidad válida.');
+            return;
+          }
+          const previos = leerCarrito(usuario.id);
+          const acumuladas = new Map();
+          for (const pedido of previos.filter(p => p.ofertaId === o.id)) {
+            for (const linea of pedido.lineas) acumuladas.set(linea.varianteId,
+              (acumuladas.get(linea.varianteId) || 0) + linea.cantidad);
+          }
+          for (const linea of lineas) acumuladas.set(linea.varianteId,
             (acumuladas.get(linea.varianteId) || 0) + linea.cantidad);
+          if (o.variantes.some(v => (acumuladas.get(v.id) || 0) > v.stockDisponible)) {
+            avisar('La cantidad supera las unidades disponibles.');
+            return;
+          }
+          const clave = globalThis.crypto?.randomUUID?.()
+            ?? `pedido-${ahora.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+          guardarCarrito(usuario.id, [...previos, { clave, ofertaId: o.id, lineas }]);
+          despues(() => {
+            if (detalle.open) detalle.close();
+            void notificarExito('Añadido al carrito', `${o.pack} ya está en tu carrito.`, true);
+          });
+        } catch (error) {
+          avisar(error?.message || 'No se pudo añadir el pack.');
         }
-        for (const linea of lineas) acumuladas.set(linea.varianteId,
-          (acumuladas.get(linea.varianteId) || 0) + linea.cantidad);
-        if (o.variantes.some(v => (acumuladas.get(v.id) || 0) > v.stockDisponible)) {
-          avisoDetalle.textContent = 'La cantidad supera las unidades disponibles.';
-          void notificarError('La cantidad supera las unidades disponibles.', 'No se pudo añadir');
-          return;
-        }
-        guardarCarrito(usuario.id, [...previos, {
-          clave: crypto.randomUUID(), ofertaId: o.id, lineas
-        }]);
-        detalle.close();
-        void notificarExito('Añadido al carrito', `${o.pack} ya está en tu carrito.`);
-      });
+      }
+      
+      form.addEventListener('submit', agregarAlCarrito);
       const restricciones = o.restricciones || [];
       const opcionesDieta = [
         ['vegetarianos', 'Apto para vegetarianos', 'No apto para vegetarianos'],
@@ -282,13 +330,20 @@ export function iniciarOfertas(usuario, limite = null) {
       const estadosDieta = opcionesDieta.map(([, positivo, negativo]) => restricciones.includes(positivo)
         ? [true, positivo] : [false, negativo]);
       const otrasRestricciones = restricciones.filter(r => !opcionesDieta.some(([, positivo, negativo]) => r === positivo || r === negativo));
-      const botonAgregar = el('button', { type: 'submit', className: 'detalle-agregar', textContent: 'Añadir al carrito' });
-      botonAgregar.setAttribute('form', form.id);
-      detalle.replaceChildren(
-        el('div', { className: 'detalle-visual' },
-          el('span', { className: 'detalle-etiqueta', textContent: `★  ${o.calificacion != null ? Number(o.calificacion).toFixed(1) : '-'}` }),
-          el('span', { className: 'detalle-visual-marca', ariaHidden: 'true', textContent: '✳' }),
-          el('button', { type: 'button', className: 'detalle-cerrar', ariaLabel: 'Cerrar detalle', onclick: () => detalle.close() })),
+      const botonAgregar = el('button', { type: 'button', className: 'detalle-agregar', textContent: 'Añadir al carrito' });
+      botonAgregar.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        pulsacion = { x: e.clientX, y: e.clientY };
+      });
+      botonAgregar.addEventListener('pointerup', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (!pulsacion) return;
+        const movio = Math.abs(e.clientX - pulsacion.x) > 12 || Math.abs(e.clientY - pulsacion.y) > 12;
+        pulsacion = null;
+        if (!movio) agregarAlCarrito(e);
+      });
+      botonAgregar.addEventListener('click', agregarAlCarrito);
+      form.append(
         el('div', { className: 'detalle-cuerpo' },
           el('h2', { id: 'detalle-titulo' }, ...nombreDestacado(o.pack)),
           o.descripcion ? el('p', { className: 'detalle-descripcion', textContent: o.descripcion }) : null,
@@ -305,12 +360,22 @@ export function iniciarOfertas(usuario, limite = null) {
               'Si tienes alergia o intolerancia a alguno de estos alérgenos, este pack no es para ti.')) : null,
           seccionDieta(estadosDieta, otrasRestricciones),
           el('section', { className: 'detalle-seleccion' },
-            el('h3', { textContent: 'Elige tu tamaño' }), form)),
+            el('h3', { textContent: 'Elige tu tamaño' }), variantes)),
         el('div', { className: 'detalle-pie' },
           el('div', { className: 'detalle-pie-total' }, el('span', { textContent: 'Total' }), total),
           el('div', { className: 'detalle-pie-accion' }, botonAgregar, avisoDetalle)));
+      detalle.replaceChildren(
+        el('div', { className: 'detalle-marco' },
+          el('div', { className: 'detalle-visual' },
+            el('span', { className: 'detalle-etiqueta', textContent: `★  ${o.calificacion != null ? Number(o.calificacion).toFixed(1) : '-'}` }),
+            el('span', { className: 'detalle-visual-marca', ariaHidden: 'true', textContent: '✳︎' }),
+            el('button', { type: 'button', className: 'detalle-cerrar', ariaLabel: 'Cerrar detalle', onclick: () => detalle.close() })),
+          form),
+        el('button', { type: 'button', className: 'detalle-fondo', ariaLabel: 'Cerrar detalle' }));
+      actualizarTotal();
       detalle.setAttribute('aria-labelledby', 'detalle-titulo');
       detalle.showModal();
+      document.documentElement.classList.add('con-detalle');
     } catch (error) { if (detalle.isConnected) aviso(error.message, true, 'No se pudo abrir el pack'); }
   }
 }

@@ -299,6 +299,28 @@ async function mostrarCarrito() {
   }
   formulario.addEventListener('change', evento => {
     if (evento.target.type !== 'number') return;
+    const entrada = entradas.find(item => item.campos.some(campo => campo.input === evento.target));
+    const crudo = evento.target.value.trim();
+    const cantidad = Number(crudo);
+    if (entrada && crudo !== '' && Number.isInteger(cantidad) && cantidad === 0) {
+      const otras = entrada.campos.filter(campo => campo.input !== evento.target);
+      const lineas = [];
+      for (const campo of otras) {
+        const unidades = Number(campo.input.value);
+        if (!Number.isInteger(unidades) || unidades < 0 || unidades > campo.variante.stockDisponible) {
+          pedidoActualizado();
+          return;
+        }
+        if (unidades > 0) lineas.push({ varianteId: campo.variante.id, cantidad: unidades });
+      }
+      const resto = leerCarrito(usuario.id).flatMap(pedido => {
+        if (pedido.clave !== entrada.pedido.clave) return [pedido];
+        return lineas.length ? [{ ...pedido, lineas }] : [];
+      });
+      guardarCarrito(usuario.id, resto);
+      mostrarCarrito().catch(error => void notificarError(error, 'No se pudo mostrar el carrito'));
+      return;
+    }
     const guardados = pedidoActualizado();
     if (guardados) guardarCarrito(usuario.id, guardados);
   });
