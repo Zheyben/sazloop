@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: app/accesos.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: app/accesos.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { esFalloDeRed, notificar, notificarExito } from './comun.js';
+
+const tipoAcceso = document.body.dataset.acceso;
+const mensaje = document.querySelector('#mensaje-acceso');
+const ingresoPersonal = document.querySelector('#ingreso-personal');
+const registroPersonal = document.querySelector('#registro-personal');
+const ingresoTrabajador = document.querySelector('#ingreso-trabajador');
+const ingresoAdmin = document.querySelector('#ingreso-administrador');
+const esLocales = tipoAcceso === 'locales';
+let rol = esLocales ? 'trabajador' : tipoAcceso;
+
+function aviso(texto, error = false) {
+  mensaje.textContent = texto;
+  mensaje.className = error ? 'error' : 'ok';
+}
+
+function vistaRegistro(registro) {
+  if (!registroPersonal) return;
+  ingresoPersonal.hidden = registro || rol === 'trabajador';
+  registroPersonal.hidden = !registro || rol === 'trabajador';
+  document.querySelector('#ir-registro').hidden = registro || rol === 'trabajador';
+  document.querySelector('#ir-ingreso').hidden = !registro || rol === 'trabajador';
+  let titulo = 'Iniciar sesión';
+  if (registro) titulo = 'Crear cuenta';
+  else if (rol === 'empresa') titulo = 'Ingresar como empresa';
+  document.querySelector('#titulo-formulario').textContent = titulo;
+}
+
+function cambiarRol(nuevoRol) {
+  rol = nuevoRol;
+  const marco = document.querySelector('#marco-local');
+  marco.classList.toggle('modo-empresa', rol === 'empresa');
+  marco.classList.toggle('modo-trabajador', rol === 'trabajador');
+  document.querySelectorAll('[data-rol]').forEach(boton => {
+    boton.setAttribute('aria-pressed', String(boton.dataset.rol === rol));
+  });
+  document.querySelector('#etiqueta-historia').textContent =
+    rol === 'empresa' ? 'PARA LAS EMPRESAS' : 'PARA EL TRABAJADOR';
+  document.querySelector('#titulo-historia').replaceChildren(
+    document.createTextNode(rol === 'empresa' ? 'Tu excedente todavía tiene ' : 'Tu local, '),
+    Object.assign(document.createElement('em'), { textContent: rol === 'empresa' ? 'valor.' : 'en marcha.' })
+  );
+  document.querySelector('#descripcion-historia').textContent = rol === 'empresa'
+    ? 'Gestiona tu empresa, registra establecimientos y presenta sus documentos para revisión.'
+    : 'Ingresa con la cuenta de tu establecimiento para consultar y confirmar los recojos.';
+  ingresoTrabajador.hidden = rol !== 'trabajador';
+  document.querySelector('#ayuda-trabajador').hidden = rol !== 'trabajador';
+  vistaRegistro(false);
+  document.querySelector('#titulo-formulario').textContent =
+    rol === 'trabajador' ? 'Ingresar como trabajador' : 'Ingresar como empresa';
+  aviso('');
+}
+
+/** Convierte una respuesta HTTP con error en un Error con el mensaje que se mostrará. */
+async function errorDeRespuesta(respuesta) {
+  const textos = {
+    400: 'Revisa los datos ingresados.',
+    401: 'Revisa tus credenciales e intenta de nuevo.',
+    409: 'La cuenta ya existe o no se puede completar la operación.'
+  };
+  // 429: el servidor bloqueó la cuenta por demasiados intentos fallidos y manda el mensaje a mostrar.
+  let motivo = '';
+  if (respuesta.status === 429) {
+    try { motivo = (await respuesta.json())?.message || ''; } catch { /* respuesta sin cuerpo JSON */ }
+    motivo = motivo || 'Demasiados intentos fallidos. Espera 5 minutos e inténtalo de nuevo.';
+  }
+  const error = new Error(motivo || textos[respuesta.status] || 'No se pudo completar la operación.');
+  error.status = respuesta.status;
+  return error;
+}
+
+/** Alerta según el tipo de fallo: sin conexión, credenciales, cuenta repetida u otro error. */
+function notificarFallo(error, ruta) {
+  if (esFalloDeRed(error)) {
+    void notificar({
+      icon: 'error',
+      title: 'Sin conexión',
+      text: 'Parece que no tienes internet. Revisa tu conexión y vuelve a intentarlo.'
+    });
+  } else if (ruta.endsWith('/sesion')) {
+    void notificar({
+      icon: 'error',
+      title: 'No pudimos iniciar sesión',
+      text: error.status === 401
+        ? 'El correo o la contraseña no coinciden. Revísalos e intenta de nuevo.'
+        : error.message
+    });
+  } else if (error.status === 409) {
+    void notificar({
+      icon: 'warning',
+      title: 'Esta cuenta ya existe',
+      text: 'Ese correo ya está registrado. Inicia sesión o usa otro correo.'
+    });
+  } else {
+    void notificar({
+      icon: error.status === 400 ? 'warning' : 'error',
+      title: 'No se pudo crear la cuenta',
+      text: error.message
+    });
+  }
+}
+
+async function enviar(formulario, ruta, destino) {
+  const boton = formulario.querySelector('button[type="submit"]');
+  boton.disabled = true;
+  aviso('');
+  try {
+    const respuesta = await fetch(ruta, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(formulario)))
+    });
+    if (!respuesta.ok) throw await errorDeRespuesta(respuesta);
+    if (destino) {
+      location.href = destino;
+    } else {
+      const correo = formulario.elements.email.value;
+      formulario.reset();
+      vistaRegistro(false);
+      ingresoPersonal.elements.email.value = correo;
+      aviso('Cuenta creada. Ya puedes iniciar sesión.');
+      void notificarExito('Cuenta creada', 'Ya puedes iniciar sesión con el correo que registraste.');
+    }
+  } catch (error) {
+    aviso(esFalloDeRed(error) ? 'Sin conexión. Revisa tu internet e intenta de nuevo.' : error.message, true);
+    notificarFallo(error, ruta);
+  }
+  finally { boton.disabled = false; }
+}
+
+ingresoPersonal?.addEventListener('submit', evento => {
+  evento.preventDefault();
+  const continuar = new URLSearchParams(location.search).get('continuar');
+  let destino = 'consumidor.html';
+  if (continuar) {
+    const url = new URL(continuar, location.origin);
+    if (url.origin === location.origin &amp;&amp; url.pathname === '/app/qr.html') destino = url.pathname + url.search;
+  }
+  void enviar(ingresoPersonal, '/api/sesion', rol === 'empresa' ? 'empresa.html' : destino);
+});
+registroPersonal?.addEventListener('submit', evento => {
+  evento.preventDefault();
+  void enviar(registroPersonal, '/api/usuarios', null);
+});
+ingresoTrabajador?.addEventListener('submit', evento => {
+  evento.preventDefault();
+  void enviar(ingresoTrabajador, '/api/local/sesion', 'trabajador.html');
+});
+ingresoAdmin?.addEventListener('submit', evento => {
+  evento.preventDefault();
+  void enviar(ingresoAdmin, '/api/administradores/sesion', 'administrador.html');
+});
+
+document.querySelector('#ir-registro a')?.addEventListener('click', evento => {
+  evento.preventDefault();
+  aviso('');
+  vistaRegistro(true);
+});
+document.querySelector('#ir-ingreso a')?.addEventListener('click', evento => {
+  evento.preventDefault();
+  aviso('');
+  vistaRegistro(false);
+});
+document.querySelectorAll('[data-rol]').forEach(boton => {
+  boton.addEventListener('click', () => cambiarRol(boton.dataset.rol));
+});
+
+if (esLocales) {
+  cambiarRol(location.hash === '#empresa' || location.hash === '#registro' ? 'empresa' : 'trabajador');
+  if (location.hash === '#registro') vistaRegistro(true);
+} else if (location.hash === '#registro' &amp;&amp; registroPersonal) vistaRegistro(true);
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#abrirFormularioLocal">abrirFormularioLocal</a></li><li><a href="global.html#abrirLocal">abrirLocal</a></li><li><a href="global.html#abrirResena">abrirResena</a></li><li><a href="global.html#abrirSolicitud">abrirSolicitud</a></li><li><a href="global.html#actualizarCampana">actualizarCampana</a></li><li><a href="global.html#actualizarContador">actualizarContador</a></li><li><a href="global.html#actualizarNav">actualizarNav</a></li><li><a href="global.html#actualizarPago">actualizarPago</a></li><li><a href="global.html#actualizarTotal">actualizarTotal</a></li><li><a href="global.html#alternarOrigen">alternarOrigen</a></li><li><a href="global.html#avisarResenasPendientes">avisarResenasPendientes</a></li><li><a href="global.html#aviso">aviso</a></li><li><a href="global.html#avisoQr">avisoQr</a></li><li><a href="global.html#banda">banda</a></li><li><a href="global.html#bandaErrorCodigo">bandaErrorCodigo</a></li><li><a href="global.html#bandaSuspension">bandaSuspension</a></li><li><a href="global.html#botonEnviar">botonEnviar</a></li><li><a href="global.html#cambiarRol">cambiarRol</a></li><li><a href="global.html#cancelarCompra">cancelarCompra</a></li><li><a href="global.html#cargar">cargar</a></li><li><a href="global.html#cargarAvisos">cargarAvisos</a></li><li><a href="global.html#cargarEstablecimientos">cargarEstablecimientos</a></li><li><a href="global.html#cargarLocales">cargarLocales</a></li><li><a href="global.html#cargarResumen">cargarResumen</a></li><li><a href="global.html#cargarSolicitudes">cargarSolicitudes</a></li><li><a href="global.html#cerrarModal">cerrarModal</a></li><li><a href="global.html#cifra">cifra</a></li><li><a href="global.html#cifraImpacto">cifraImpacto</a></li><li><a href="global.html#claveCarrito">claveCarrito</a></li><li><a href="global.html#conPunto">conPunto</a></li><li><a href="global.html#confirmacionEntrega">confirmacionEntrega</a></li><li><a href="global.html#confirmar">confirmar</a></li><li><a href="global.html#confirmarAccion">confirmarAccion</a></li><li><a href="global.html#construirCampos">construirCampos</a></li><li><a href="global.html#contenidoSolicitud">contenidoSolicitud</a></li><li><a href="global.html#crearNavegacion">crearNavegacion</a></li><li><a href="global.html#dato">dato</a></li><li><a href="global.html#datosDocumento">datosDocumento</a></li><li><a href="global.html#descuento">descuento</a></li><li><a href="global.html#dialogoAbierto">dialogoAbierto</a></li><li><a href="global.html#dialogoResena">dialogoResena</a></li><li><a href="global.html#dinero">dinero</a></li><li><a href="global.html#el">el</a></li><li><a href="global.html#enviar">enviar</a></li><li><a href="global.html#errorDeRespuesta">errorDeRespuesta</a></li><li><a href="global.html#esDelivery">esDelivery</a></li><li><a href="global.html#esFalloDeRed">esFalloDeRed</a></li><li><a href="global.html#estadoEn">estadoEn</a></li><li><a href="global.html#etiquetaEstado">etiquetaEstado</a></li><li><a href="global.html#fecha">fecha</a></li><li><a href="global.html#fechaBreve">fechaBreve</a></li><li><a href="global.html#fechaHora">fechaHora</a></li><li><a href="global.html#fila">fila</a></li><li><a href="global.html#filaVariante">filaVariante</a></li><li><a href="global.html#filasDieta">filasDieta</a></li><li><a href="global.html#finalizarCierre">finalizarCierre</a></li><li><a href="global.html#formularioDocumento">formularioDocumento</a></li><li><a href="global.html#formularioResolucion">formularioResolucion</a></li><li><a href="global.html#guardarCarrito">guardarCarrito</a></li><li><a href="global.html#hora">hora</a></li><li><a href="global.html#horarioCompra">horarioCompra</a></li><li><a href="global.html#horarioRecojo">horarioRecojo</a></li><li><a href="global.html#horarioRecojoDestacado">horarioRecojoDestacado</a></li><li><a href="global.html#horarioSugerido">horarioSugerido</a></li><li><a href="global.html#hoyLocal">hoyLocal</a></li><li><a href="global.html#icono">icono</a></li><li><a href="global.html#iconoDato">iconoDato</a></li><li><a href="global.html#iniciar">iniciar</a></li><li><a href="global.html#iniciarEmpresa">iniciarEmpresa</a></li><li><a href="global.html#iniciarOfertas">iniciarOfertas</a></li><li><a href="global.html#iniciarPortal">iniciarPortal</a></li><li><a href="global.html#insignia">insignia</a></li><li><a href="global.html#insigniaLocal">insigniaLocal</a></li><li><a href="global.html#irAPaso">irAPaso</a></li><li><a href="global.html#kg">kg</a></li><li><a href="global.html#leerCarrito">leerCarrito</a></li><li><a href="global.html#leerLineas">leerLineas</a></li><li><a href="global.html#limpiarUbicacionNuevoLocal">limpiarUbicacionNuevoLocal</a></li><li><a href="global.html#lineaBoleta">lineaBoleta</a></li><li><a href="global.html#lineaDistancia">lineaDistancia</a></li><li><a href="global.html#lineas">lineas</a></li><li><a href="global.html#listaAvisos">listaAvisos</a></li><li><a href="global.html#marcar">marcar</a></li><li><a href="global.html#mensaje">mensaje</a></li><li><a href="global.html#montarCatalogo">montarCatalogo</a></li><li><a href="global.html#montarCompras">montarCompras</a></li><li><a href="global.html#montarInicio">montarInicio</a></li><li><a href="global.html#montarNotificaciones">montarNotificaciones</a></li><li><a href="global.html#montarPerfil">montarPerfil</a></li><li><a href="global.html#mostrarCarrito">mostrarCarrito</a></li><li><a href="global.html#mostrarHistorial">mostrarHistorial</a></li><li><a href="global.html#navegar">navegar</a></li><li><a href="global.html#nombreDestacado">nombreDestacado</a></li><li><a href="global.html#notificar">notificar</a></li><li><a href="global.html#notificarBreve">notificarBreve</a></li><li><a href="global.html#notificarError">notificarError</a></li><li><a href="global.html#notificarExito">notificarExito</a></li><li><a href="global.html#notificarFallo">notificarFallo</a></li><li><a href="global.html#nuevaClavePedido">nuevaClavePedido</a></li><li><a href="global.html#packNuevo">packNuevo</a></li><li><a href="global.html#pedirUbicacion">pedirUbicacion</a></li><li><a href="global.html#pintarAlertas">pintarAlertas</a></li><li><a href="global.html#pintarCompra">pintarCompra</a></li><li><a href="global.html#pintarContador">pintarContador</a></li><li><a href="global.html#pintarDisponibilidadPublicacion">pintarDisponibilidadPublicacion</a></li><li><a href="global.html#pintarEstablecimientos">pintarEstablecimientos</a></li><li><a href="global.html#pintarIconos">pintarIconos</a></li><li><a href="global.html#pintarRevision">pintarRevision</a></li><li><a href="global.html#pintarSuspension">pintarSuspension</a></li><li><a href="global.html#pintarVigente">pintarVigente</a></li><li><a href="global.html#prepararAccion">prepararAccion</a></li><li><a href="global.html#prepararFormulario">prepararFormulario</a></li><li><a href="global.html#publicar">publicar</a></li><li><a href="global.html#qrOferta">qrOferta</a></li><li><a href="global.html#qrSeguro">qrSeguro</a></li><li><a href="global.html#rangoHorario">rangoHorario</a></li><li><a href="global.html#seccionAfiliacion">seccionAfiliacion</a></li><li><a href="global.html#seccionCuenta">seccionCuenta</a></li><li><a href="global.html#seccionDieta">seccionDieta</a></li><li><a href="global.html#seccionUbicacion">seccionUbicacion</a></li><li><a href="global.html#seccionVigentes">seccionVigentes</a></li><li><a href="global.html#simboloMarca">simboloMarca</a></li><li><a href="global.html#solicitar">solicitar</a></li><li><a href="global.html#subtotalPedido">subtotalPedido</a></li><li><a href="global.html#superaStock">superaStock</a></li><li><a href="global.html#suspendido">suspendido</a></li><li><a href="global.html#tabla">tabla</a></li><li><a href="global.html#tablaDocumentos">tablaDocumentos</a></li><li><a href="global.html#tarjetaIndicadores">tarjetaIndicadores</a></li><li><a href="global.html#tarjetaLectura">tarjetaLectura</a></li><li><a href="global.html#tarjetaVigente">tarjetaVigente</a></li><li><a href="global.html#textoCuentaLocal">textoCuentaLocal</a></li><li><a href="global.html#textoDe">textoDe</a></li><li><a href="global.html#textoDecision">textoDecision</a></li><li><a href="global.html#textoDelivery">textoDelivery</a></li><li><a href="global.html#textoDistancia">textoDistancia</a></li><li><a href="global.html#textoResultado">textoResultado</a></li><li><a href="global.html#textoSuspension">textoSuspension</a></li><li><a href="global.html#textoVisible">textoVisible</a></li><li><a href="global.html#ubicacionActual">ubicacionActual</a></li><li><a href="global.html#vacio">vacio</a></li><li><a href="global.html#validarHorario">validarHorario</a></li><li><a href="global.html#validarPaso">validarPaso</a></li><li><a href="global.html#validarVariantes">validarVariantes</a></li><li><a href="global.html#variantesElegidas">variantesElegidas</a></li><li><a href="global.html#vistaRegistro">vistaRegistro</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

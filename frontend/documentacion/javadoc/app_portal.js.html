@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: app/portal.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: app/portal.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { solicitar, el, notificarError } from './comun.js';
+
+const rutas = [
+  ['consumidor.html', 'Inicio', 'inicio'],
+  ['catalogo.html', 'Productos', 'productos'],
+  ['compras.html', 'Mi carrito', 'compras']
+];
+const trazos = {
+  inicio: 'M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z',
+  productos: 'M4 8h16v13H4z M3 8l2-5h14l2 5 M12 8v13',
+  compras: 'M3 10h18l-2 10H5L3 10Z M7 10l4-7 M17 10l-4-7 M8 14v3 M12 14v3 M16 14v3',
+  perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',
+  campana: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0',
+  salir: 'M10 4H5v16h5 M14 7l5 5-5 5 M19 12H9',
+  flecha: 'M5 12h14m-6-6 6 6-6 6'
+};
+
+export function icono(nombre) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'icono-portal');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', trazos[nombre]);
+  svg.append(path);
+  return svg;
+}
+
+function simboloMarca() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M12 2v20 M2 12h20 M4.9 4.9l14.2 14.2 M19.1 4.9 4.9 19.1');
+  svg.append(path);
+  return svg;
+}
+
+function claveCarrito(usuarioId) { return `sazloop-carrito-${usuarioId}`; }
+
+export function leerCarrito(usuarioId) {
+  try {
+    const dato = JSON.parse(sessionStorage.getItem(claveCarrito(usuarioId)) || 'null');
+    let pedidos = [];
+    if (Array.isArray(dato)) pedidos = dato;
+    else if (dato?.lineas) pedidos = [dato];
+    return pedidos.map((pedido, indice) => ({
+      clave: typeof pedido.clave === 'string' ? pedido.clave : `anterior-${indice}`,
+      ofertaId: pedido.ofertaId,
+      lineas: Array.isArray(pedido.lineas) ? pedido.lineas.filter(linea =>
+        Number.isInteger(linea.varianteId) &amp;&amp; Number.isInteger(linea.cantidad) &amp;&amp; linea.cantidad > 0) : []
+    })).filter(pedido => Number.isInteger(pedido.ofertaId) &amp;&amp; pedido.lineas.length);
+  } catch { return []; }
+}
+
+export function guardarCarrito(usuarioId, pedidos) {
+  if (pedidos?.length) sessionStorage.setItem(claveCarrito(usuarioId), JSON.stringify(pedidos));
+  else sessionStorage.removeItem(claveCarrito(usuarioId));
+  const contador = document.querySelector('#contador-carrito');
+  if (contador) {
+    const cantidad = pedidos?.length || 0;
+    contador.textContent = cantidad ? String(cantidad) : '';
+    contador.hidden = !cantidad;
+  }
+}
+
+/** Muestra en la campana cuántas notificaciones siguen sin leer. */
+export function actualizarCampana(avisos) {
+  const contador = document.querySelector('#contador-avisos');
+  if (!contador) return;
+  const pendientes = avisos.filter(aviso => !aviso.leida).length;
+  contador.textContent = pendientes ? String(pendientes) : '';
+  contador.hidden = !pendientes;
+}
+
+export function actualizarNav(activa) {
+  document.querySelectorAll('.portal-enlaces a, .portal-campana').forEach(enlace => {
+    if (new URL(enlace.href).pathname.endsWith('/' + activa)) enlace.setAttribute('aria-current', 'page');
+    else enlace.removeAttribute('aria-current');
+  });
+  const perfil = document.querySelector('.portal-perfil');
+  if (perfil) perfil.open = false;
+}
+
+export async function iniciarPortal(activa) {
+  let usuario;
+  try { usuario = await solicitar('/sesion'); }
+  catch { location.replace('acceso-consumidor.html'); return null; }
+
+  const nav = document.querySelector('#portal-nav');
+  const iniciales = [usuario.nombres, usuario.apellidos].map(s => s?.trim().charAt(0).toUpperCase()).join('');
+  const nombre = usuario.nombres.trim().split(/\s+/)[0];
+  const enlaces = el('nav', { className: 'portal-enlaces', ariaLabel: 'Navegación del consumidor' },
+    ...rutas.map(([href, texto, nombreIcono]) => {
+      const enlace = el('a', { href }, icono(nombreIcono), el('span', { textContent: texto }));
+      if (activa === href) enlace.setAttribute('aria-current', 'page');
+      if (nombreIcono === 'compras') {
+        const cantidad = leerCarrito(usuario.id).length;
+        enlace.append(el('span', { id: 'contador-carrito', className: 'contador-carrito', textContent: cantidad ? String(cantidad) : '', hidden: !cantidad }));
+      }
+      return enlace;
+    }));
+  const avatar = usuario.tieneFoto
+    ? el('img', { className: 'avatar-foto', src: '/api/perfil/foto', alt: '' })
+    : el('span', { className: 'avatar', textContent: iniciales });
+  const perfil = el('details', { className: 'portal-perfil' },
+    el('summary', {}, avatar, el('span', { className: 'nombre-perfil', textContent: nombre })),
+    el('div', { className: 'menu-perfil' },
+      el('a', { href: 'perfil.html' }, icono('perfil'), 'Mi perfil'),
+      el('button', { type: 'button', id: 'salir' }, icono('salir'), 'Cerrar sesión')));
+  const campana = el('a', { href: 'notificaciones.html', className: 'portal-campana', ariaLabel: 'Notificaciones', title: 'Notificaciones' },
+    icono('campana'), el('span', { id: 'contador-avisos', className: 'contador-carrito', hidden: true }));
+  if (activa === 'notificaciones.html') campana.setAttribute('aria-current', 'page');
+  nav.replaceChildren(el('div', { className: 'portal-barra' },
+    el('a', { href: 'consumidor.html', className: 'portal-marca', ariaLabel: 'Sazloop, ir al inicio' },
+      el('span', { className: 'marca-icono' }, simboloMarca()), 'Sazloop', el('span', { className: 'marca-punto', textContent: '.' })),
+    enlaces, el('div', { className: 'portal-derecha' }, campana, perfil)));
+  solicitar('/notificaciones').then(actualizarCampana).catch(() => { /* el contador es informativo */ });
+  perfil.querySelector('#salir').addEventListener('click', async () => {
+    try {
+      await solicitar('/sesion', { method: 'DELETE' });
+      guardarCarrito(usuario.id, null);
+      location.href = 'acceso-consumidor.html';
+    } catch (error) {
+      perfil.open = false;
+      if (error.status === 401) {
+        guardarCarrito(usuario.id, null);
+        location.href = 'acceso-consumidor.html';
+        return;
+      }
+      void notificarError(error, 'No se pudo cerrar la sesión');
+    }
+  });
+  document.addEventListener('click', e => { if (!perfil.contains(e.target)) perfil.open = false; });
+  return usuario;
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#abrirFormularioLocal">abrirFormularioLocal</a></li><li><a href="global.html#abrirLocal">abrirLocal</a></li><li><a href="global.html#abrirResena">abrirResena</a></li><li><a href="global.html#abrirSolicitud">abrirSolicitud</a></li><li><a href="global.html#actualizarCampana">actualizarCampana</a></li><li><a href="global.html#actualizarContador">actualizarContador</a></li><li><a href="global.html#actualizarNav">actualizarNav</a></li><li><a href="global.html#actualizarPago">actualizarPago</a></li><li><a href="global.html#actualizarTotal">actualizarTotal</a></li><li><a href="global.html#alternarOrigen">alternarOrigen</a></li><li><a href="global.html#avisarResenasPendientes">avisarResenasPendientes</a></li><li><a href="global.html#aviso">aviso</a></li><li><a href="global.html#avisoQr">avisoQr</a></li><li><a href="global.html#banda">banda</a></li><li><a href="global.html#bandaErrorCodigo">bandaErrorCodigo</a></li><li><a href="global.html#bandaSuspension">bandaSuspension</a></li><li><a href="global.html#botonEnviar">botonEnviar</a></li><li><a href="global.html#cambiarRol">cambiarRol</a></li><li><a href="global.html#cancelarCompra">cancelarCompra</a></li><li><a href="global.html#cargar">cargar</a></li><li><a href="global.html#cargarAvisos">cargarAvisos</a></li><li><a href="global.html#cargarEstablecimientos">cargarEstablecimientos</a></li><li><a href="global.html#cargarLocales">cargarLocales</a></li><li><a href="global.html#cargarResumen">cargarResumen</a></li><li><a href="global.html#cargarSolicitudes">cargarSolicitudes</a></li><li><a href="global.html#cerrarModal">cerrarModal</a></li><li><a href="global.html#cifra">cifra</a></li><li><a href="global.html#cifraImpacto">cifraImpacto</a></li><li><a href="global.html#claveCarrito">claveCarrito</a></li><li><a href="global.html#conPunto">conPunto</a></li><li><a href="global.html#confirmacionEntrega">confirmacionEntrega</a></li><li><a href="global.html#confirmar">confirmar</a></li><li><a href="global.html#confirmarAccion">confirmarAccion</a></li><li><a href="global.html#construirCampos">construirCampos</a></li><li><a href="global.html#contenidoSolicitud">contenidoSolicitud</a></li><li><a href="global.html#crearNavegacion">crearNavegacion</a></li><li><a href="global.html#dato">dato</a></li><li><a href="global.html#datosDocumento">datosDocumento</a></li><li><a href="global.html#descuento">descuento</a></li><li><a href="global.html#dialogoAbierto">dialogoAbierto</a></li><li><a href="global.html#dialogoResena">dialogoResena</a></li><li><a href="global.html#dinero">dinero</a></li><li><a href="global.html#el">el</a></li><li><a href="global.html#enviar">enviar</a></li><li><a href="global.html#errorDeRespuesta">errorDeRespuesta</a></li><li><a href="global.html#esDelivery">esDelivery</a></li><li><a href="global.html#esFalloDeRed">esFalloDeRed</a></li><li><a href="global.html#estadoEn">estadoEn</a></li><li><a href="global.html#etiquetaEstado">etiquetaEstado</a></li><li><a href="global.html#fecha">fecha</a></li><li><a href="global.html#fechaBreve">fechaBreve</a></li><li><a href="global.html#fechaHora">fechaHora</a></li><li><a href="global.html#fila">fila</a></li><li><a href="global.html#filaVariante">filaVariante</a></li><li><a href="global.html#filasDieta">filasDieta</a></li><li><a href="global.html#finalizarCierre">finalizarCierre</a></li><li><a href="global.html#formularioDocumento">formularioDocumento</a></li><li><a href="global.html#formularioResolucion">formularioResolucion</a></li><li><a href="global.html#guardarCarrito">guardarCarrito</a></li><li><a href="global.html#hora">hora</a></li><li><a href="global.html#horarioCompra">horarioCompra</a></li><li><a href="global.html#horarioRecojo">horarioRecojo</a></li><li><a href="global.html#horarioRecojoDestacado">horarioRecojoDestacado</a></li><li><a href="global.html#horarioSugerido">horarioSugerido</a></li><li><a href="global.html#hoyLocal">hoyLocal</a></li><li><a href="global.html#icono">icono</a></li><li><a href="global.html#iconoDato">iconoDato</a></li><li><a href="global.html#iniciar">iniciar</a></li><li><a href="global.html#iniciarEmpresa">iniciarEmpresa</a></li><li><a href="global.html#iniciarOfertas">iniciarOfertas</a></li><li><a href="global.html#iniciarPortal">iniciarPortal</a></li><li><a href="global.html#insignia">insignia</a></li><li><a href="global.html#insigniaLocal">insigniaLocal</a></li><li><a href="global.html#irAPaso">irAPaso</a></li><li><a href="global.html#kg">kg</a></li><li><a href="global.html#leerCarrito">leerCarrito</a></li><li><a href="global.html#leerLineas">leerLineas</a></li><li><a href="global.html#limpiarUbicacionNuevoLocal">limpiarUbicacionNuevoLocal</a></li><li><a href="global.html#lineaBoleta">lineaBoleta</a></li><li><a href="global.html#lineaDistancia">lineaDistancia</a></li><li><a href="global.html#lineas">lineas</a></li><li><a href="global.html#listaAvisos">listaAvisos</a></li><li><a href="global.html#marcar">marcar</a></li><li><a href="global.html#mensaje">mensaje</a></li><li><a href="global.html#montarCatalogo">montarCatalogo</a></li><li><a href="global.html#montarCompras">montarCompras</a></li><li><a href="global.html#montarInicio">montarInicio</a></li><li><a href="global.html#montarNotificaciones">montarNotificaciones</a></li><li><a href="global.html#montarPerfil">montarPerfil</a></li><li><a href="global.html#mostrarCarrito">mostrarCarrito</a></li><li><a href="global.html#mostrarHistorial">mostrarHistorial</a></li><li><a href="global.html#navegar">navegar</a></li><li><a href="global.html#nombreDestacado">nombreDestacado</a></li><li><a href="global.html#notificar">notificar</a></li><li><a href="global.html#notificarBreve">notificarBreve</a></li><li><a href="global.html#notificarError">notificarError</a></li><li><a href="global.html#notificarExito">notificarExito</a></li><li><a href="global.html#notificarFallo">notificarFallo</a></li><li><a href="global.html#nuevaClavePedido">nuevaClavePedido</a></li><li><a href="global.html#packNuevo">packNuevo</a></li><li><a href="global.html#pedirUbicacion">pedirUbicacion</a></li><li><a href="global.html#pintarAlertas">pintarAlertas</a></li><li><a href="global.html#pintarCompra">pintarCompra</a></li><li><a href="global.html#pintarContador">pintarContador</a></li><li><a href="global.html#pintarDisponibilidadPublicacion">pintarDisponibilidadPublicacion</a></li><li><a href="global.html#pintarEstablecimientos">pintarEstablecimientos</a></li><li><a href="global.html#pintarIconos">pintarIconos</a></li><li><a href="global.html#pintarRevision">pintarRevision</a></li><li><a href="global.html#pintarSuspension">pintarSuspension</a></li><li><a href="global.html#pintarVigente">pintarVigente</a></li><li><a href="global.html#prepararAccion">prepararAccion</a></li><li><a href="global.html#prepararFormulario">prepararFormulario</a></li><li><a href="global.html#publicar">publicar</a></li><li><a href="global.html#qrOferta">qrOferta</a></li><li><a href="global.html#qrSeguro">qrSeguro</a></li><li><a href="global.html#rangoHorario">rangoHorario</a></li><li><a href="global.html#seccionAfiliacion">seccionAfiliacion</a></li><li><a href="global.html#seccionCuenta">seccionCuenta</a></li><li><a href="global.html#seccionDieta">seccionDieta</a></li><li><a href="global.html#seccionUbicacion">seccionUbicacion</a></li><li><a href="global.html#seccionVigentes">seccionVigentes</a></li><li><a href="global.html#simboloMarca">simboloMarca</a></li><li><a href="global.html#solicitar">solicitar</a></li><li><a href="global.html#subtotalPedido">subtotalPedido</a></li><li><a href="global.html#superaStock">superaStock</a></li><li><a href="global.html#suspendido">suspendido</a></li><li><a href="global.html#tabla">tabla</a></li><li><a href="global.html#tablaDocumentos">tablaDocumentos</a></li><li><a href="global.html#tarjetaIndicadores">tarjetaIndicadores</a></li><li><a href="global.html#tarjetaLectura">tarjetaLectura</a></li><li><a href="global.html#tarjetaVigente">tarjetaVigente</a></li><li><a href="global.html#textoCuentaLocal">textoCuentaLocal</a></li><li><a href="global.html#textoDe">textoDe</a></li><li><a href="global.html#textoDecision">textoDecision</a></li><li><a href="global.html#textoDelivery">textoDelivery</a></li><li><a href="global.html#textoDistancia">textoDistancia</a></li><li><a href="global.html#textoResultado">textoResultado</a></li><li><a href="global.html#textoSuspension">textoSuspension</a></li><li><a href="global.html#textoVisible">textoVisible</a></li><li><a href="global.html#ubicacionActual">ubicacionActual</a></li><li><a href="global.html#vacio">vacio</a></li><li><a href="global.html#validarHorario">validarHorario</a></li><li><a href="global.html#validarPaso">validarPaso</a></li><li><a href="global.html#validarVariantes">validarVariantes</a></li><li><a href="global.html#variantesElegidas">variantesElegidas</a></li><li><a href="global.html#vistaRegistro">vistaRegistro</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

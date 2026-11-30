@@ -86,6 +86,8 @@ function pintarVigente() {
       fila('Packs entregados', String(periodo.packsEntregados)),
       fila('Unidades sin vender', String(periodo.unidadesNoVendidas))))));
 
+  // Se muestran junto con el pack, en el mismo cuadro, para que nada visible cambie de lugar (CLS).
+  for (const bloque of document.querySelectorAll('[data-tras-carga]')) bloque.hidden = false;
   const zona = document.querySelector('#pack-vigente');
   if (!oferta) {
     zona.replaceChildren(vacio('No hay un pack sorpresa vigente',

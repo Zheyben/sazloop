@@ -31,18 +31,18 @@
       <div class="formulario-contenido">
         <h2 id="titulo-formulario">Ingresar como trabajador</h2>
         <output id="mensaje-acceso" aria-live="polite"></output>
-        <form id="ingreso-trabajador" class="formulario-acceso">
+        <form id="ingreso-trabajador" method="post" class="formulario-acceso">
           <label>Usuario del local <input name="nombreUsuario" autocomplete="username" maxlength="80" required></label>
           <label>Contraseña <input name="contrasena" type="password" autocomplete="current-password" required></label>
           <button type="submit">Ingresar</button>
         </form>
-        <form id="ingreso-personal" class="formulario-acceso" hidden>
+        <form id="ingreso-personal" method="post" class="formulario-acceso" hidden>
           <label>Correo <input name="email" type="email" autocomplete="email" required></label>
           <label>Contraseña <input name="contrasena" type="password" autocomplete="current-password" required></label>
           <button type="submit">Ingresar</button>
         </form>
         <p id="ir-registro" class="alternar-formulario" hidden>¿No tienes una cuenta? <a href="#registro">Regístrate aquí</a></p>
-        <form id="registro-personal" class="formulario-acceso" hidden>
+        <form id="registro-personal" method="post" class="formulario-acceso" hidden>
           <label>Nombres <input name="nombres" autocomplete="given-name" maxlength="80" required></label>
           <label>Apellidos <input name="apellidos" autocomplete="family-name" maxlength="80" required></label>
           <label>Correo <input name="email" type="email" autocomplete="email" maxlength="150" required></label>

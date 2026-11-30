@@ -41,11 +41,12 @@
           </div>
         </div>
         <div id="pack-vigente"></div>
-        <div class="seccion-panel">
+        <!-- Ocultos hasta recibir los datos del local: así el pack se dibuja sin empujar contenido ya visible. -->
+        <div class="seccion-panel" data-tras-carga hidden>
           <h3>Stock disponible</h3>
           <div class="cifras" id="cifras-stock"></div>
         </div>
-        <div class="seccion-panel">
+        <div class="seccion-panel" data-tras-carga hidden>
           <h3>Lo que va ganando el local</h3>
           <div class="periodos" id="periodos"></div>
           <p class="nota">Ganancia neta: lo cobrado por los pedidos entregados menos la comisión de Sazloop (10 %); se actualiza con cada entrega. Unidades sin vender: lo que quedó al cerrar cada oferta. Se calcula con la hora de Perú; la semana va de lunes a domingo.</p>

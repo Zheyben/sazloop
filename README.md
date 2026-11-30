@@ -2,6 +2,34 @@
 
 Este es un proyecto académico universitario del curso "Desarrollo Web Integrado" basado en el tema N.º 91 "SalvemosLaComida". Los establecimientos ofrecen excedentes de comida aptos para consumo envueltos en packs sorpresa con descuento para los consumidores.
 
+## Diagramas
+
+Las imágenes en tamaño completo están en la carpeta [`diagramas/`](diagramas); sus archivos editables (draw.io y DBML), en [`diagramas/editables/`](diagramas/editables). Haz clic en cada imagen para verla ampliada.
+
+### Diagrama de casos de uso
+
+Un caso de uso por requerimiento funcional (CU/RF-01 a CU/RF-26), agrupados por módulo.
+
+![Diagrama de casos de uso](diagramas/01-Diagrama%20de%20casos%20de%20uso.png)
+
+### Diagrama de clases
+
+Las 31 clases de dominio con sus atributos, métodos, relaciones y multiplicidades, organizadas en seis módulos.
+
+![Diagrama de clases](diagramas/02-Diagrama%20de%20clases.png)
+
+### Diagrama entidad-relación
+
+Las 33 tablas de la base de datos MySQL (31 entidades y 2 tablas asociativas), con sus claves primarias y foráneas. El script de creación está en [`backend/basedatos/sazloop.sql`](backend/basedatos/sazloop.sql).
+
+![Diagrama entidad-relación](diagramas/03-Diagrama%20ER%20de%20base%20de%20datos.png)
+
+### Diagrama de módulos del frontend
+
+Qué módulo de JavaScript importa a cuál, qué páginas los cargan y qué rutas de la API REST consume cada uno.
+
+![Diagrama de módulos del frontend](diagramas/04-Diagrama%20de%20modulos%20del%20frontend.png)
+
 ## Requisitos para una computadora nueva y opciones de prueba del proyecto
 
 - Windows con **JDK 21**.
@@ -74,7 +102,9 @@ El proyecto se analiza con **SonarQube** y tiene **547 pruebas automáticas**. �
 | Backend | A | A | A | **98,6 %** | 239 | ✅ Passed |
 | Frontend | A | A | A | **98,3 %** | 308 | ✅ Passed |
 
-![Tarjetas de SonarQube](docs/informes/Proyecto%20final/auditoria/capturas/sonarqube-proyectos.png)
+![Tarjetas de SonarQube](backend/documentacion/capturas/sonarqube-proyectos.png)
+
+El detalle de cada análisis está en `backend/InformePruebaEstaticaCodigo.pdf` y `frontend/InformePruebaEstaticaCodigo.pdf`.
 
 ### Correr las pruebas
 
@@ -94,10 +124,22 @@ npm install
 npm test
 ```
 
-### Documentos
+## Entregables del proyecto final
 
-Todos están en `docs/informes/Proyecto final/auditoria/`:
+| Entregable | Backend | Frontend |
+|---|---|---|
+| Código | [`backend/src/`](backend/src) | [`frontend/app/`](frontend/app), [`frontend/js/`](frontend/js) |
+| Documentación del código | [`backend/documentacion/javadoc/`](backend/documentacion/javadoc/index.html) | [`frontend/documentacion/javadoc/`](frontend/documentacion/javadoc/index.html) (JSDoc) |
+| Diagrama de clases | [`backend/DiagramaClases.png`](backend/DiagramaClases.png) | [`frontend/DiagramaClases.png`](frontend/DiagramaClases.png) (diagrama de módulos) |
+| Casos de uso y modelo ER | [`diagramas/`](diagramas) (todos los diagramas en PNG y sus editables) | |
+| Prueba estática de código | [`backend/InformePruebaEstaticaCodigo.pdf`](backend/InformePruebaEstaticaCodigo.pdf) | [`frontend/InformePruebaEstaticaCodigo.pdf`](frontend/InformePruebaEstaticaCodigo.pdf) |
+| Prueba de rendimiento | `backend/InformePruebaRendimiento.pdf` | `frontend/InformePruebaRendimiento.pdf` |
+| Prueba de seguridad | `backend/InformePruebaSeguridad.pdf` | `frontend/InformePruebaSeguridad.pdf` |
+| Guía de instalación | [`backend/README.md`](backend/README.md) | [`frontend/README.md`](frontend/README.md) |
 
-- [Cómo logramos estos resultados](docs/informes/Proyecto%20final/auditoria/COMO_LOGRAMOS_ESTOS_RESULTADOS.md): explicación simple, para todo el equipo.
-- [Resumen para el líder](docs/informes/Proyecto%20final/auditoria/RESUMEN_PARA_EL_LIDER.md).
-- [Informe técnico completo](docs/informes/Proyecto%20final/auditoria/INFORME_CALIDAD_Y_PRUEBAS_2026-11-26.md): cada corrección, cada grupo de pruebas y cómo repetir el análisis con SonarQube.
+Documentos generales, en esta carpeta:
+
+- [`InformeFinal.pdf`](InformeFinal.pdf)
+- [`ProjectCharter.pdf`](ProjectCharter.pdf)
+- [`CronogramaActividades.pdf`](CronogramaActividades.pdf)
+- `VideoFuncionamiento.mp4`

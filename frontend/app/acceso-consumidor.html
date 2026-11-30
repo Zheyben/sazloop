@@ -25,13 +25,13 @@
         <p class="etiqueta">ACCESO DEL CONSUMIDOR</p>
         <h2 id="titulo-formulario">Iniciar sesión</h2>
         <output id="mensaje-acceso" aria-live="polite"></output>
-        <form id="ingreso-personal" class="formulario-acceso">
+        <form id="ingreso-personal" method="post" class="formulario-acceso">
           <label>Correo <input name="email" type="email" autocomplete="email" required></label>
           <label>Contraseña <input name="contrasena" type="password" autocomplete="current-password" required></label>
           <button type="submit">Ingresar</button>
         </form>
         <p id="ir-registro" class="alternar-formulario">¿No tienes una cuenta? <a href="#registro">Regístrate aquí</a></p>
-        <form id="registro-personal" class="formulario-acceso" hidden>
+        <form id="registro-personal" method="post" class="formulario-acceso" hidden>
           <label>Nombres <input name="nombres" autocomplete="given-name" maxlength="80" required></label>
           <label>Apellidos <input name="apellidos" autocomplete="family-name" maxlength="80" required></label>
           <label>Correo <input name="email" type="email" autocomplete="email" maxlength="150" required></label>

@@ -33,5 +33,18 @@ backend/data/
 ACCESOS.md
 ACCESOS_PARA_MYSQL.md
 
-# Usuario y contraseña de MySQL de cada integrante (nunca se sube)
-backend/application-local.properties
+# Usuario y contraseña de MySQL de cada integrante (nunca se sube), incluso con otro nombre o extensión;
+# solo se publica la plantilla de ejemplo.
+backend/application-local*
+!backend/application-local.properties.example
+
+# Documentación interna del equipo: se conserva en cada computadora, pero no forma
+# parte de la entrega del proyecto final (los entregables están en backend/, frontend/ y la raíz)
+docs/
+diagramas-png/
+
+# Archivos temporales de Word y Excel (se crean mientras el documento está abierto)
+~$*
+
+# Sesiones locales de Claude Code
+.claude/

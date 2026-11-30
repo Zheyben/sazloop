@@ -6,6 +6,9 @@
   border-bottom: 1px solid rgba(24, 58, 43, .12);
   backdrop-filter: blur(16px);
 }
+/* Reserva el alto de la barra mientras se confirma la sesión, para que el contenido no baje al dibujarla (CLS). */
+.portal-cabecera:empty { box-sizing: border-box; min-height: 83px; }
+@media (max-width: 760px) { .portal-cabecera:empty { min-height: 115px; } }
 .portal-barra {
   width: min(100% - 3rem, 1240px);
   min-height: 82px;

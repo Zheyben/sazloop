@@ -403,6 +403,22 @@ test('al dejar un contador en 0 se quita esa línea y, si era la última, el ped
   assert.equal(pagina.$('#contador-carrito').hidden, true);
 });
 
+test('al dejar un contador en 0 no borra la línea si otra cantidad del pedido no es válida', async () => {
+  const pedido = [{ clave: 'mixto', ofertaId: 10, lineas: [{ varianteId: 101, cantidad: 1 }, { varianteId: 102, cantidad: 1 }] }];
+  pagina.window.sessionStorage.setItem(CLAVE, JSON.stringify(pedido));
+  const { montarCompras } = await import('../app/compras.js');
+  montarCompras(CONSUMIDOR);
+  await esperar();
+
+  const [mediano, grande] = cantidades(pedidosDisponibles()[0]);
+  mediano.value = '9'; // supera el stock (3) sin haber avisado todavía al formulario
+  escribir(grande, '0');
+  await esperar();
+  assert.deepEqual(carritoGuardado(), pedido, 'el carrito guardado no cambia');
+  assert.equal(cantidades(pedidosDisponibles()[0]).length, 2, 'las dos tallas siguen en pantalla');
+  assert.match(pagina.texto(), /Revisa las cantidades de los pedidos\./);
+});
+
 test('no hubo errores de JavaScript en la página', () => {
   assert.deepEqual(pagina.errores, []);
 });

@@ -62,6 +62,8 @@ async function cargarResumen() {
   const [resIndicadores, resLocales] = await Promise.allSettled([
     solicitar('/empresas/actual/indicadores'), solicitar('/empresas/actual/establecimientos')]);
   const locales = resLocales.status === 'fulfilled' ? resLocales.value : [];
+  // Se muestra junto con las cifras, en el mismo cuadro, para que nada visible cambie de lugar (CLS).
+  for (const bloque of document.querySelectorAll('[data-tras-carga]')) bloque.hidden = false;
   pintarAlertas(locales);
   const cifras = document.querySelector('#cifras-empresa');
   const detalle = document.querySelector('#detalle-establecimientos');

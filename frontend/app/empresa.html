@@ -63,7 +63,8 @@
         </div>
         <div id="alertas-resumen"></div>
         <div class="cifras" id="cifras-empresa"></div>
-        <div class="seccion-panel">
+        <!-- Oculto hasta recibir los indicadores: así las cifras se dibujan sin empujar contenido ya visible. -->
+        <div class="seccion-panel" data-tras-carga hidden>
           <h3>Detalle por establecimiento</h3>
           <div id="detalle-establecimientos"></div>
           <p class="nota" style="margin-top:1rem">Ventas: reservas pagadas, incluso si todavía no se recogen; las cancelaciones se informan aparte. Comisión de Sazloop: 10 % de lo que queda cobrado; en una cancelación se calcula sobre el 50 % retenido. Packs entregados: pedidos efectivamente recogidos.</p>

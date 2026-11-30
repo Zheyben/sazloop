@@ -1,0 +1,18 @@
+{
+  "source": {
+    "include": ["app", "js"],
+    "includePattern": "\\.js$",
+    "exclude": ["app/vendor"]
+  },
+  "sourceType": "module",
+  "plugins": ["jsdoc/comentarios-linea.js"],
+  "opts": {
+    "destination": "documentacion/javadoc",
+    "encoding": "utf8",
+    "recurse": true,
+    "readme": "jsdoc/PORTADA.md"
+  },
+  "templates": {
+    "default": { "includeDate": false, "outputSourceFiles": true }
+  }
+}

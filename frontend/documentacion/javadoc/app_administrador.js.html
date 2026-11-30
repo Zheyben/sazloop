@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: app/administrador.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: app/administrador.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { solicitar, el } from './comun.js';
+import {
+  pintarIconos, crearNavegacion, mensaje, estadoEn, insignia, banda, vacio, tabla, fecha,
+  tiposDocumento, insigniaLocal
+} from './panel.js';
+
+const detalle = document.querySelector('[data-panel-vista="solicitudes:detalle"]');
+let establecimientos = [];
+
+pintarIconos();
+const mostrar = crearNavegacion((vista, datos) => {
+  const cargas = { solicitudes: cargarSolicitudes, 'solicitudes:detalle': () => abrirSolicitud(datos), establecimientos: cargarEstablecimientos };
+  cargas[vista]?.().catch(error => mensaje(error.message, true, 'No se pudo cargar la información'));
+});
+
+let admin;
+try {
+  admin = await solicitar('/administradores/sesion');
+} catch {
+  location.replace('acceso-administrador.html');
+  throw new Error('Sin sesión de administración');
+}
+document.querySelector('#nombre-admin').textContent = admin.nombre;
+document.querySelector('#salir').addEventListener('click', async () => {
+  try { await solicitar('/administradores/sesion', { method: 'DELETE' }); } catch { /* la sesión ya no existía */ }
+  location.href = 'acceso-administrador.html';
+});
+document.querySelector('#filtro-estado').addEventListener('change', pintarEstablecimientos);
+mostrar('solicitudes');
+
+// ---------- Solicitudes ----------
+async function cargarSolicitudes() {
+  const solicitudes = await solicitar('/administradores/solicitudes');
+  document.querySelector('#contador-solicitudes').textContent = solicitudes.length ? String(solicitudes.length) : '';
+  const lista = document.querySelector('#lista-solicitudes');
+  if (!solicitudes.length) {
+    lista.replaceChildren(vacio('No hay solicitudes pendientes', 'Cuando un local envíe sus documentos o una renovación, aparecerá aquí.'));
+    return;
+  }
+  lista.replaceChildren(...solicitudes.map(s => {
+    const revisados = s.documentos.filter(d => d.resultado).length;
+    return el('article', { className: 'item-panel' },
+      s.renovacion ? insignia('Renovación de documentos', 'alerta') : insignia('Afiliación de local nuevo', 'info'),
+      el('h3', { textContent: s.establecimiento }),
+      el('p', { textContent: `${s.empresa} · RUC ${s.ruc}` }),
+      el('p', { textContent: `${s.direccion}, ${s.distrito}` }),
+      el('p', { textContent: `Enviada el ${fecha(s.fechaSolicitud)} · ${revisados} de ${s.documentos.length} documentos revisados` }),
+      el('div', { className: 'pie-item' }, insigniaLocal(s.estadoLocal),
+        el('button', { type: 'button', textContent: 'Revisar', onclick: () => mostrar('solicitudes:detalle', s.id) })));
+  }));
+}
+
+async function abrirSolicitud(id) {
+  detalle.replaceChildren(el('p', { className: 'nota', textContent: 'Cargando la solicitud…' }));
+  const s = await solicitar(`/administradores/solicitudes/${id}`);
+  detalle.replaceChildren(
+    el('button', { type: 'button', className: 'secundario volver', textContent: '← Solicitudes', onclick: () => mostrar('solicitudes') }),
+    el('div', { className: 'vista-encabezado' },
+      el('div', {},
+        el('p', { className: 'etiqueta', textContent: s.renovacion ? 'RENOVACIÓN DE DOCUMENTOS' : 'SOLICITUD DE AFILIACIÓN' }),
+        el('h2', { textContent: s.establecimiento }),
+        el('p', { textContent: `${s.empresa} · RUC ${s.ruc} · ${s.direccion}, ${s.distrito}` })),
+      insigniaLocal(s.estadoLocal)),
+    s.renovacion ? banda('info', 'Renovación',
+      'Al aprobarla, estos documentos reemplazan a los anteriores del mismo tipo. Si el local está suspendido y ya no le quedan documentos vencidos, se reactiva automáticamente.') : '',
+    contenidoSolicitud(s));
+}
+
+/** Una solicitud en revisión muestra el formulario de resolución; una resuelta, sus documentos y el motivo. */
+function contenidoSolicitud(s) {
+  if (s.estado === 'EN_REVISION') return formularioResolucion(s);
+  const motivo = s.motivoDecision ? `Motivo: ${s.motivoDecision}` : '';
+  return el('div', {}, ...s.documentos.map(tarjetaLectura), banda('info', 'Solicitud resuelta', motivo));
+}
+
+/** Frase que anticipa la decisión según si todos los documentos están aprobados. */
+function textoDecision(aprueba, renovacion) {
+  if (aprueba) return renovacion ? 'Se aprobará la renovación del local.' : 'Se aprobará el local.';
+  return renovacion ? 'Se rechazará la renovación porque hay documentos rechazados.'
+    : 'Se rechazará la solicitud porque hay documentos rechazados.';
+}
+
+/** Mensaje que se muestra tras guardar la decisión. */
+function textoResultado(aprobo, renovacion) {
+  if (!aprobo) return 'Solicitud rechazada. El propietario recibirá el motivo.';
+  return renovacion ? 'Renovación aprobada. El propietario fue notificado.'
+    : 'Local aprobado. El propietario ya puede crear la cuenta del trabajador.';
+}
+
+/** Detalle de un local suspendido: motivo, desde cuándo y si la suspensión fue automática. */
+function textoSuspension(local) {
+  const automatica = local.suspensionAutomatica ? ' (suspensión automática)' : '';
+  return `${local.motivoSuspension || 'Suspendido'} · desde el ${fecha(local.suspendidoDesde)}${automatica}`;
+}
+
+const hoyLocal = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+const dato = (titulo, valor) => el('div', {}, el('dt', { textContent: titulo }), el('dd', { textContent: valor || '—' }));
+
+/** Datos del documento tal como los presentó el propietario (solo lectura). */
+function datosDocumento(doc) {
+  const vencido = Boolean(doc.vencimiento) &amp;&amp; doc.vencimiento &lt; hoyLocal();
+  return {
+    vencido,
+    lista: el('dl', { className: 'datos-lista' },
+      dato('Número', doc.numero), dato('Emisión', fecha(doc.emision)),
+      dato('Vencimiento', vencido ? `${fecha(doc.vencimiento)} (vencido)` : fecha(doc.vencimiento)))
+  };
+}
+
+/** Documento ya revisado: solo se muestra. */
+function tarjetaLectura(doc) {
+  const resultado = { APROBADO: ['Aprobado', 'ok'], RECHAZADO: ['Rechazado', 'peligro'] }[doc.resultado] || ['Sin revisar', 'alerta'];
+  return el('article', { className: 'tarjeta-panel documento-revision', style: 'margin-bottom:1rem' },
+    el('header', {}, el('h4', { textContent: tiposDocumento[doc.tipo] || doc.tipo }), insignia(...resultado)),
+    datosDocumento(doc).lista,
+    doc.observaciones ? el('p', { className: 'nota', style: 'margin:0', textContent: `Observaciones: ${doc.observaciones}` }) : null,
+    el('a', { className: 'enlace-archivo', href: `/api/administradores/documentos/${doc.id}/archivo`, textContent: 'Descargar el documento' }));
+}
+
+/** Una sola pantalla: se marca cada documento y se guarda una única decisión. */
+function formularioResolucion(s) {
+  const formulario = el('form', { className: 'formulario-plano', style: 'display:grid; gap:1rem' });
+  const filas = s.documentos.map(doc => {
+    if (doc.resultado) return { doc, tarjeta: tarjetaLectura(doc), previa: true };
+    const { vencido, lista } = datosDocumento(doc);
+    const nombre = `resultado-${doc.id}`;
+    const aprobar = el('input', { type: 'radio', name: nombre, value: 'APROBADO', checked: !vencido, disabled: vencido });
+    const rechazar = el('input', { type: 'radio', name: nombre, value: 'RECHAZADO', checked: vencido });
+    const observaciones = el('textarea', { rows: 2, maxLength: 500, placeholder: 'Obligatorias si rechazas el documento' });
+    const tarjeta = el('article', { className: 'tarjeta-panel documento-revision' },
+      el('header', {}, el('h4', { textContent: tiposDocumento[doc.tipo] || doc.tipo }),
+        insignia(vencido ? 'Vencido' : 'Por revisar', vencido ? 'peligro' : 'alerta')),
+      lista,
+      el('a', { className: 'enlace-archivo', href: `/api/administradores/documentos/${doc.id}/archivo`, textContent: 'Descargar el documento para revisarlo' }),
+      vencido ? el('p', { className: 'nota', style: 'margin:0', textContent: 'Un documento vencido solo puede rechazarse.' }) : null,
+      el('fieldset', { className: 'opciones-radio' }, el('legend', { textContent: 'Resultado' }),
+        el('label', { className: 'opcion' }, aprobar, 'Aprobar'),
+        el('label', { className: 'opcion' }, rechazar, 'Rechazar')),
+      el('label', {}, 'Observaciones', observaciones));
+    return { doc, tarjeta, previa: false, aprobar, rechazar, observaciones };
+  });
+  const comentario = el('textarea', { rows: 2, maxLength: 500, placeholder: 'Opcional: se enviará al propietario junto con la decisión' });
+  const resultadoFinal = el('p', { className: 'nota', style: 'margin:0', role: 'status' });
+  const estado = el('p', { className: 'estado-formulario', role: 'status' });
+  const boton = el('button', { type: 'submit', textContent: 'Guardar decisión' });
+  const aprobado = fila => fila.previa ? fila.doc.resultado === 'APROBADO' : fila.aprobar.checked;
+  const actualizar = () => {
+    resultadoFinal.textContent = textoDecision(filas.every(aprobado), s.renovacion);
+  };
+  formulario.addEventListener('change', actualizar);
+  actualizar();
+  formulario.append(...filas.map(f => f.tarjeta),
+    el('label', { style: 'margin:0' }, 'Comentario general (opcional)', comentario), resultadoFinal, estado,
+    el('div', { className: 'acciones-formulario', style: 'margin-top:0' }, boton));
+  formulario.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const pendientes = filas.filter(f => !f.previa);
+    const sinMotivo = pendientes.find(f => f.rechazar.checked &amp;&amp; !f.observaciones.value.trim());
+    if (sinMotivo) {
+      estadoEn(estado, `Indica por qué se rechaza: ${tiposDocumento[sinMotivo.doc.tipo] || sinMotivo.doc.tipo}.`, true, 'Falta el motivo');
+      sinMotivo.observaciones.focus();
+      return;
+    }
+    boton.disabled = true;
+    try {
+      await solicitar(`/administradores/solicitudes/${s.id}/resolucion`, { method: 'POST', body: JSON.stringify({
+        documentos: pendientes.map(f => ({ id: f.doc.id, resultado: f.aprobar.checked ? 'APROBADO' : 'RECHAZADO',
+          observaciones: f.observaciones.value.trim() || null })),
+        comentario: comentario.value.trim() || null
+      }) });
+      const aprobo = filas.every(aprobado);
+      mostrar('solicitudes');
+      mensaje(textoResultado(aprobo, s.renovacion), false, aprobo ? 'Decisión guardada' : 'Solicitud rechazada');
+    } catch (error) {
+      estadoEn(estado, error.message, true, 'No se pudo guardar la decisión');
+      boton.disabled = false;
+    }
+  });
+  return formulario;
+}
+
+// ---------- Establecimientos ----------
+async function cargarEstablecimientos() {
+  establecimientos = await solicitar('/administradores/establecimientos');
+  pintarEstablecimientos();
+}
+
+function pintarEstablecimientos() {
+  const filtro = document.querySelector('#filtro-estado input:checked').value;
+  const lista = establecimientos.filter(l => !filtro || l.estado === filtro);
+  const zona = document.querySelector('#tabla-establecimientos');
+  if (!lista.length) {
+    zona.replaceChildren(vacio('No hay locales con ese estado', ''));
+    return;
+  }
+  zona.replaceChildren(tabla([['Local'], ['Empresa'], ['Distrito'], ['Estado'], ['Detalle']], lista.map(l => [
+    l.nombre, `${l.empresa} · RUC ${l.ruc}`, l.distrito, insigniaLocal(l.estado),
+    el('div', { style: 'display:grid; gap:.35rem' },
+      l.estado === 'SUSPENDIDO' ? el('span', { textContent: textoSuspension(l) }) : null,
+      l.solicitudEnRevision ? insignia('Solicitud en revisión', 'info') : null,
+      l.estado !== 'SUSPENDIDO' &amp;&amp; !l.solicitudEnRevision ? el('span', { className: 'nota', textContent: '—' }) : null)
+  ])));
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#abrirFormularioLocal">abrirFormularioLocal</a></li><li><a href="global.html#abrirLocal">abrirLocal</a></li><li><a href="global.html#abrirResena">abrirResena</a></li><li><a href="global.html#abrirSolicitud">abrirSolicitud</a></li><li><a href="global.html#actualizarCampana">actualizarCampana</a></li><li><a href="global.html#actualizarContador">actualizarContador</a></li><li><a href="global.html#actualizarNav">actualizarNav</a></li><li><a href="global.html#actualizarPago">actualizarPago</a></li><li><a href="global.html#actualizarTotal">actualizarTotal</a></li><li><a href="global.html#alternarOrigen">alternarOrigen</a></li><li><a href="global.html#avisarResenasPendientes">avisarResenasPendientes</a></li><li><a href="global.html#aviso">aviso</a></li><li><a href="global.html#avisoQr">avisoQr</a></li><li><a href="global.html#banda">banda</a></li><li><a href="global.html#bandaErrorCodigo">bandaErrorCodigo</a></li><li><a href="global.html#bandaSuspension">bandaSuspension</a></li><li><a href="global.html#botonEnviar">botonEnviar</a></li><li><a href="global.html#cambiarRol">cambiarRol</a></li><li><a href="global.html#cancelarCompra">cancelarCompra</a></li><li><a href="global.html#cargar">cargar</a></li><li><a href="global.html#cargarAvisos">cargarAvisos</a></li><li><a href="global.html#cargarEstablecimientos">cargarEstablecimientos</a></li><li><a href="global.html#cargarLocales">cargarLocales</a></li><li><a href="global.html#cargarResumen">cargarResumen</a></li><li><a href="global.html#cargarSolicitudes">cargarSolicitudes</a></li><li><a href="global.html#cerrarModal">cerrarModal</a></li><li><a href="global.html#cifra">cifra</a></li><li><a href="global.html#cifraImpacto">cifraImpacto</a></li><li><a href="global.html#claveCarrito">claveCarrito</a></li><li><a href="global.html#conPunto">conPunto</a></li><li><a href="global.html#confirmacionEntrega">confirmacionEntrega</a></li><li><a href="global.html#confirmar">confirmar</a></li><li><a href="global.html#confirmarAccion">confirmarAccion</a></li><li><a href="global.html#construirCampos">construirCampos</a></li><li><a href="global.html#contenidoSolicitud">contenidoSolicitud</a></li><li><a href="global.html#crearNavegacion">crearNavegacion</a></li><li><a href="global.html#dato">dato</a></li><li><a href="global.html#datosDocumento">datosDocumento</a></li><li><a href="global.html#descuento">descuento</a></li><li><a href="global.html#dialogoAbierto">dialogoAbierto</a></li><li><a href="global.html#dialogoResena">dialogoResena</a></li><li><a href="global.html#dinero">dinero</a></li><li><a href="global.html#el">el</a></li><li><a href="global.html#enviar">enviar</a></li><li><a href="global.html#errorDeRespuesta">errorDeRespuesta</a></li><li><a href="global.html#esDelivery">esDelivery</a></li><li><a href="global.html#esFalloDeRed">esFalloDeRed</a></li><li><a href="global.html#estadoEn">estadoEn</a></li><li><a href="global.html#etiquetaEstado">etiquetaEstado</a></li><li><a href="global.html#fecha">fecha</a></li><li><a href="global.html#fechaBreve">fechaBreve</a></li><li><a href="global.html#fechaHora">fechaHora</a></li><li><a href="global.html#fila">fila</a></li><li><a href="global.html#filaVariante">filaVariante</a></li><li><a href="global.html#filasDieta">filasDieta</a></li><li><a href="global.html#finalizarCierre">finalizarCierre</a></li><li><a href="global.html#formularioDocumento">formularioDocumento</a></li><li><a href="global.html#formularioResolucion">formularioResolucion</a></li><li><a href="global.html#guardarCarrito">guardarCarrito</a></li><li><a href="global.html#hora">hora</a></li><li><a href="global.html#horarioCompra">horarioCompra</a></li><li><a href="global.html#horarioRecojo">horarioRecojo</a></li><li><a href="global.html#horarioRecojoDestacado">horarioRecojoDestacado</a></li><li><a href="global.html#horarioSugerido">horarioSugerido</a></li><li><a href="global.html#hoyLocal">hoyLocal</a></li><li><a href="global.html#icono">icono</a></li><li><a href="global.html#iconoDato">iconoDato</a></li><li><a href="global.html#iniciar">iniciar</a></li><li><a href="global.html#iniciarEmpresa">iniciarEmpresa</a></li><li><a href="global.html#iniciarOfertas">iniciarOfertas</a></li><li><a href="global.html#iniciarPortal">iniciarPortal</a></li><li><a href="global.html#insignia">insignia</a></li><li><a href="global.html#insigniaLocal">insigniaLocal</a></li><li><a href="global.html#irAPaso">irAPaso</a></li><li><a href="global.html#kg">kg</a></li><li><a href="global.html#leerCarrito">leerCarrito</a></li><li><a href="global.html#leerLineas">leerLineas</a></li><li><a href="global.html#limpiarUbicacionNuevoLocal">limpiarUbicacionNuevoLocal</a></li><li><a href="global.html#lineaBoleta">lineaBoleta</a></li><li><a href="global.html#lineaDistancia">lineaDistancia</a></li><li><a href="global.html#lineas">lineas</a></li><li><a href="global.html#listaAvisos">listaAvisos</a></li><li><a href="global.html#marcar">marcar</a></li><li><a href="global.html#mensaje">mensaje</a></li><li><a href="global.html#montarCatalogo">montarCatalogo</a></li><li><a href="global.html#montarCompras">montarCompras</a></li><li><a href="global.html#montarInicio">montarInicio</a></li><li><a href="global.html#montarNotificaciones">montarNotificaciones</a></li><li><a href="global.html#montarPerfil">montarPerfil</a></li><li><a href="global.html#mostrarCarrito">mostrarCarrito</a></li><li><a href="global.html#mostrarHistorial">mostrarHistorial</a></li><li><a href="global.html#navegar">navegar</a></li><li><a href="global.html#nombreDestacado">nombreDestacado</a></li><li><a href="global.html#notificar">notificar</a></li><li><a href="global.html#notificarBreve">notificarBreve</a></li><li><a href="global.html#notificarError">notificarError</a></li><li><a href="global.html#notificarExito">notificarExito</a></li><li><a href="global.html#notificarFallo">notificarFallo</a></li><li><a href="global.html#nuevaClavePedido">nuevaClavePedido</a></li><li><a href="global.html#packNuevo">packNuevo</a></li><li><a href="global.html#pedirUbicacion">pedirUbicacion</a></li><li><a href="global.html#pintarAlertas">pintarAlertas</a></li><li><a href="global.html#pintarCompra">pintarCompra</a></li><li><a href="global.html#pintarContador">pintarContador</a></li><li><a href="global.html#pintarDisponibilidadPublicacion">pintarDisponibilidadPublicacion</a></li><li><a href="global.html#pintarEstablecimientos">pintarEstablecimientos</a></li><li><a href="global.html#pintarIconos">pintarIconos</a></li><li><a href="global.html#pintarRevision">pintarRevision</a></li><li><a href="global.html#pintarSuspension">pintarSuspension</a></li><li><a href="global.html#pintarVigente">pintarVigente</a></li><li><a href="global.html#prepararAccion">prepararAccion</a></li><li><a href="global.html#prepararFormulario">prepararFormulario</a></li><li><a href="global.html#publicar">publicar</a></li><li><a href="global.html#qrOferta">qrOferta</a></li><li><a href="global.html#qrSeguro">qrSeguro</a></li><li><a href="global.html#rangoHorario">rangoHorario</a></li><li><a href="global.html#seccionAfiliacion">seccionAfiliacion</a></li><li><a href="global.html#seccionCuenta">seccionCuenta</a></li><li><a href="global.html#seccionDieta">seccionDieta</a></li><li><a href="global.html#seccionUbicacion">seccionUbicacion</a></li><li><a href="global.html#seccionVigentes">seccionVigentes</a></li><li><a href="global.html#simboloMarca">simboloMarca</a></li><li><a href="global.html#solicitar">solicitar</a></li><li><a href="global.html#subtotalPedido">subtotalPedido</a></li><li><a href="global.html#superaStock">superaStock</a></li><li><a href="global.html#suspendido">suspendido</a></li><li><a href="global.html#tabla">tabla</a></li><li><a href="global.html#tablaDocumentos">tablaDocumentos</a></li><li><a href="global.html#tarjetaIndicadores">tarjetaIndicadores</a></li><li><a href="global.html#tarjetaLectura">tarjetaLectura</a></li><li><a href="global.html#tarjetaVigente">tarjetaVigente</a></li><li><a href="global.html#textoCuentaLocal">textoCuentaLocal</a></li><li><a href="global.html#textoDe">textoDe</a></li><li><a href="global.html#textoDecision">textoDecision</a></li><li><a href="global.html#textoDelivery">textoDelivery</a></li><li><a href="global.html#textoDistancia">textoDistancia</a></li><li><a href="global.html#textoResultado">textoResultado</a></li><li><a href="global.html#textoSuspension">textoSuspension</a></li><li><a href="global.html#textoVisible">textoVisible</a></li><li><a href="global.html#ubicacionActual">ubicacionActual</a></li><li><a href="global.html#vacio">vacio</a></li><li><a href="global.html#validarHorario">validarHorario</a></li><li><a href="global.html#validarPaso">validarPaso</a></li><li><a href="global.html#validarVariantes">validarVariantes</a></li><li><a href="global.html#variantesElegidas">variantesElegidas</a></li><li><a href="global.html#vistaRegistro">vistaRegistro</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

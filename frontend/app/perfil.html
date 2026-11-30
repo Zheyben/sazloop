@@ -47,7 +47,7 @@
             <div><dt>Teléfono</dt><dd id="perfil-telefono"></dd></div>
             <div><dt>Contraseña</dt><dd aria-label="Contraseña protegida">••••••••</dd></div>
           </dl>
-          <form id="form-perfil" hidden>
+          <form id="form-perfil" method="post" hidden>
             <div class="perfil-campos">
               <label>Nombres <input name="nombres" maxlength="80" required></label>
               <label>Apellidos <input name="apellidos" maxlength="80" required></label>
@@ -69,7 +69,7 @@
             </div>
             <button id="editar-contrasena" type="button" class="secundario">Cambiar contraseña</button>
           </div>
-          <form id="form-contrasena" hidden>
+          <form id="form-contrasena" method="post" hidden>
             <div class="perfil-campos">
               <label>Contraseña actual <input name="actual" type="password" autocomplete="current-password" required></label>
               <label>Contraseña nueva <input name="nueva" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>

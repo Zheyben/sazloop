@@ -82,6 +82,14 @@ function iconoDato(tipo) {
   return svg;
 }
 
+// Identificador de un pedido del carrito. randomUUID solo existe en contextos seguros (https o localhost);
+// al abrir el sitio por http desde otra dirección se usa getRandomValues, que también es criptográficamente seguro.
+export function nuevaClavePedido(ahora = Date.now()) {
+  if (globalThis.crypto.randomUUID) return globalThis.crypto.randomUUID();
+  const azar = globalThis.crypto.getRandomValues(new Uint32Array(2));
+  return `pedido-${ahora.toString(36)}-${Array.from(azar, n => n.toString(36)).join('')}`;
+}
+
 function descuento(v) {
   return Math.round((1 - Number(v.precioDescuento) / Number(v.precioReferencial)) * 100);
 }
@@ -308,8 +316,7 @@ export function iniciarOfertas(usuario, limite = null) {
             avisar('La cantidad supera las unidades disponibles.');
             return;
           }
-          const clave = globalThis.crypto?.randomUUID?.()
-            ?? `pedido-${ahora.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+          const clave = nuevaClavePedido(ahora);
           guardarCarrito(usuario.id, [...previos, { clave, ofertaId: o.id, lineas }]);
           despues(() => {
             if (detalle.open) detalle.close();
