@@ -60,6 +60,8 @@ Utiliza los siguientes accesos para ingresar a las cuentas:
 | Consumidor | Valeria Quispe | `demo.consumidor1@sazloop.test` | `SazloopDemo2026!` |
 | Consumidor | Diego Flores | `demo.consumidor2@sazloop.test` | `SazloopDemo2026!` |
 
+Las cuentas de **trabajador** usan un nombre de usuario, no un correo, y se ingresan solo en [http://localhost:8080/app/acceso-locales.html](http://localhost:8080/app/acceso-locales.html) con la pestaña **Trabajador** seleccionada (el formulario dice «Ingresar como trabajador»). Las cuentas de **empresa** se ingresan en esa misma página con la pestaña **Empresa**. Tras 5 intentos fallidos seguidos, la cuenta se bloquea 5 minutos.
+
 La demo carga **tres empresas, cuatro establecimientos, dos consumidores y tres ofertas**, una por cada establecimiento activo. Aurora San Borja queda pendiente de revisión administrativa, sin cuenta de trabajador ni oferta hasta que se apruebe.
 
 ## Opción B: MySQL local
