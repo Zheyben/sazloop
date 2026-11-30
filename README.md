@@ -1,5 +1,7 @@
 # Sazloop
 
+Link del video del funcionamiento de nuestra plataforma: https://youtu.be/ANOcZlP8wvk
+
 Este es un proyecto académico universitario del curso "Desarrollo Web Integrado" basado en el tema N.º 91 "SalvemosLaComida". Los establecimientos ofrecen excedentes de comida aptos para consumo envueltos en packs sorpresa con descuento para los consumidores.
 
 ## Diagramas
