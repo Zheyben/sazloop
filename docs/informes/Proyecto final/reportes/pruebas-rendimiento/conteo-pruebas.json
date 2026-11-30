@@ -1,0 +1,71 @@
+{
+  "backend": {
+    "total": 243,
+    "clases": 37,
+    "fallos": 0,
+    "modulos": [
+      {
+        "clave": "identidad",
+        "nombre": "Identidad",
+        "descripcion": "Registro, inicio de sesión por rol, perfil, empresas, locales, cuentas operativas e indicadores.",
+        "clases": 4,
+        "pruebas": 54,
+        "fallos": 0
+      },
+      {
+        "clave": "afiliacion",
+        "nombre": "Afiliación",
+        "descripcion": "Documentos, solicitudes, revisión por el administrador, suspensión por vencimiento y renovación.",
+        "clases": 8,
+        "pruebas": 59,
+        "fallos": 0
+      },
+      {
+        "clave": "ofertas",
+        "nombre": "Ofertas",
+        "descripcion": "Packs, variantes, una sola oferta activa, búsqueda con filtros y distancia, calificación.",
+        "clases": 5,
+        "pruebas": 32,
+        "fallos": 0
+      },
+      {
+        "clave": "reservas",
+        "nombre": "Reservas y transacciones",
+        "descripcion": "Compras remotas y presenciales, efectivo, stock, cancelación con reembolso, vencimiento y recojo.",
+        "clases": 5,
+        "pruebas": 44,
+        "fallos": 0
+      },
+      {
+        "clave": "experiencia",
+        "nombre": "Experiencia",
+        "descripcion": "Reseñas, notificaciones e impacto (alimento recuperado y CO₂ evitado).",
+        "clases": 4,
+        "pruebas": 22,
+        "fallos": 0
+      },
+      {
+        "clave": "shared",
+        "nombre": "Compartido (shared)",
+        "descripcion": "Sesiones por rol, límite de intentos, reloj de Lima y cabeceras de seguridad.",
+        "clases": 4,
+        "pruebas": 17,
+        "fallos": 0
+      },
+      {
+        "clave": "integracion",
+        "nombre": "Flujos completos (integración)",
+        "descripcion": "Contexto de Spring, recorridos de punta a punta (documentos → aprobación → oferta → compra → recojo), datos de demostración y vigencias.",
+        "clases": 7,
+        "pruebas": 15,
+        "fallos": 0
+      }
+    ]
+  },
+  "frontend": {
+    "total": 318,
+    "clases": 29,
+    "fallos": 0,
+    "descripcion": "Las pantallas de los cinco portales en un navegador simulado (jsdom): accesos, catálogo, carrito, compras, QR, perfil, notificaciones y paneles."
+  }
+}

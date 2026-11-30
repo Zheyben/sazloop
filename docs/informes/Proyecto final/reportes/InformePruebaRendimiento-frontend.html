@@ -1,0 +1,93 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe de pruebas de rendimiento — frontend</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.45 Arial, Helvetica, sans-serif; color: #1b1f24; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 4px; color: #14532d; }
+h2 { font-size: 13pt; color: #14532d; border-bottom: 2px solid #b7d7c2; padding-bottom: 3px; margin: 22px 0 10px; break-after: avoid; }
+h3 { font-size: 11pt; margin: 14px 0 6px; break-after: avoid; }
+p { margin: 6px 0; }
+.portada { border: 1px solid #b7d7c2; background: #f3f9f5; padding: 16px 18px; border-radius: 6px; }
+.portada .sub { font-size: 12pt; color: #335; margin-bottom: 10px; }
+.meta { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.meta td { padding: 3px 6px; border: none; vertical-align: top; }
+.meta td:first-child { color: #555; width: 34%; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; break-inside: auto; }
+th, td { border: 1px solid #cfd6dd; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #e8f1eb; font-weight: bold; }
+tr { break-inside: avoid; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.tarjetas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.tarjeta { border: 1px solid #cfd6dd; border-radius: 6px; padding: 8px; text-align: center; break-inside: avoid; }
+.tarjeta .t { font-size: 9pt; color: #555; }
+.tarjeta .v { font-size: 17pt; font-weight: bold; margin-top: 2px; }
+.nota { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; color: #fff; font-weight: bold; font-size: 14pt; }
+.A { background: #1f8a4c; } .B { background: #84b31b; } .C { background: #d99a06; }
+.mini { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 9px; color: #fff; font-weight: bold; text-align: center; }
+.pasa { display: inline-block; background: #1f8a4c; color: #fff; padding: 2px 10px; border-radius: 4px; font-weight: bold; }
+.barra { background: #e5e9ed; height: 9px; border-radius: 4px; overflow: hidden; min-width: 110px; }
+.barra span { display: block; height: 100%; background: #1f8a4c; }
+.aviso { border-left: 4px solid #d99a06; background: #fff8e6; padding: 6px 10px; margin: 8px 0; font-size: 9.5pt; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f3f5; padding: 0 3px; border-radius: 3px; }
+pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f3f5; padding: 8px; border-radius: 4px; white-space: pre-wrap; break-inside: avoid; }
+ul { margin: 4px 0 4px 18px; padding: 0; }
+.pie { margin-top: 18px; font-size: 8.5pt; color: #666; border-top: 1px solid #ddd; padding-top: 6px; }
+
+.ok { color: #1f8a4c; font-weight: bold; } .mal { color: #b42318; font-weight: bold; } .medio { color: #b45309; font-weight: bold; }
+.chica td, .chica th { font-size: 8.6pt; padding: 3px 5px; }
+.grafico { border: 1px solid #cfd6dd; border-radius: 6px; padding: 8px; margin: 8px 0; break-inside: avoid; }
+.grafico .tit { font-size: 9.5pt; font-weight: bold; margin-bottom: 4px; }
+.salto { break-before: page; }
+</style></head><body><div class="portada"><h1>Informe de pruebas de rendimiento</h1>
+<div class="sub"><b>Frontend (HTML, CSS y JavaScript · pantallas en el navegador)</b> · Plataforma Sazloop — «Lo bueno sigue fluyendo»</div>
+<table class="meta"><tr><td>Curso</td><td>Desarrollo Web Integrado — Proyecto N.º 91 «SalvemosLaComida»</td></tr>
+<tr><td>Integrantes (Grupo 3)</td><td>Espinoza Caso, Emanuel Anthony<br>Capillo Delgado, Peter Julián Franco<br>Bernuy Sedano, Mirko Daniel<br>Porras Ipanaque, Jhanpier Alejandro<br>Guerra Casas, Piero Leonardo</td></tr><tr><td>Tipo de prueba</td><td>Tiempos de carga de las pantallas (Core Web Vitals) en un navegador real, con la caché desactivada</td></tr><tr><td>Herramienta</td><td>Script <code>pruebas-rendimiento/ejecutar-frontend.mjs</code> con Edg/158.0.4370.45 sin ventana, controlado por el protocolo DevTools (el mismo que usa Lighthouse)</td></tr><tr><td>Fecha de ejecución</td><td>29 de noviembre de 2026</td></tr><tr><td>Resultado</td><td><span class="pasa">LCP en escritorio ≤ 120 ms · en móvil 4G ≤ 1 836 ms</span> CLS máximo 0,013</td></tr></table></div>
+<h2>1. Objetivo y alcance</h2>
+<p>Medir cuánto tardan en mostrarse las pantallas principales de Sazloop, en computadora y en celular, y comprobar el enfoque
+<b>mobile-first</b> del requerimiento no funcional de usabilidad. Se midieron 8 pantallas de los cinco portales (público,
+consumidor, trabajador, empresa y administración) con sesiones reales de cada rol y los datos de demostración, servidas por el backend
+conectado a MySQL.</p>
+
+<h2>2. Entorno y perfiles de medición</h2>
+<table><thead><tr><th class="">Perfil</th><th class="">Pantalla</th><th class="">Red</th><th class="">CPU</th></tr></thead><tbody><tr><td class="">Escritorio</td><td class="">1366 × 768</td><td class="">Sin limitación (red local)</td><td class="">Sin limitación</td></tr><tr><td class="">Móvil</td><td class="">390 × 844, densidad 3×, modo táctil</td><td class="">4G simulada: 150 ms de latencia, 1,6 Mbps de bajada, 750 kbps de subida</td><td class="">4 veces más lenta</td></tr></tbody></table>
+<p>El perfil móvil usa los mismos valores que Lighthouse en su prueba para celulares. Cada pantalla se cargó una vez para calentar
+el servidor y luego 3 veces con la caché desactivada (como una primera visita); se reporta la mediana.</p>
+
+<h2>3. Métricas y umbrales</h2>
+<table><thead><tr><th class="">Métrica</th><th class="">Qué mide</th><th class="">Bueno</th><th class="">Mejorable</th><th class="">Deficiente</th></tr></thead><tbody><tr><td class="">TTFB</td><td class="">Tiempo hasta el primer byte de la respuesta del servidor</td><td class="">—</td><td class="">—</td><td class="">—</td></tr><tr><td class="">FCP</td><td class="">Primera pintura con contenido: el usuario ve que la página responde</td><td class="">≤ 1 800 ms</td><td class="">≤ 3 000 ms</td><td class="">&gt; 3 000 ms</td></tr><tr><td class="">LCP</td><td class="">Pintura del contenido principal (Core Web Vital)</td><td class="">≤ 2 500 ms</td><td class="">≤ 4 000 ms</td><td class="">&gt; 4 000 ms</td></tr><tr><td class="">CLS</td><td class="">Desplazamiento acumulado del diseño: saltos visuales mientras carga (Core Web Vital)</td><td class="">≤ 0,1</td><td class="">≤ 0,25</td><td class="">&gt; 0,25</td></tr><tr><td class="">TBT</td><td class="">Tiempo total en que el hilo principal estuvo bloqueado por tareas largas</td><td class="">≤ 200 ms</td><td class="">≤ 600 ms</td><td class="">&gt; 600 ms</td></tr><tr><td class="">Carga</td><td class="">Fin del evento load de la página</td><td class="">—</td><td class="">—</td><td class="">—</td></tr></tbody></table>
+<p>Colores: <span class="ok">bueno</span>, <span class="medio">mejorable</span>, <span class="mal">deficiente</span>, según los umbrales de Google (web.dev) que usa Lighthouse. Tiempos en milisegundos.</p>
+
+<h2>4. Resultados en escritorio</h2>
+<div class="chica"><table><thead><tr><th class="">ID</th><th class="">Pantalla</th><th class="num">TTFB</th><th class="num">FCP</th><th class="num">LCP</th><th class="num">CLS</th><th class="num">TBT</th><th class="num">Carga</th><th class="num">Peso (KB)</th><th class="num">Pet.</th></tr></thead><tbody><tr><td class="">F1</td><td class="">Inicio público</td><td class="num">7</td><td class="num"><span class="ok">92</span></td><td class="num"><span class="ok">92</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">79</td><td class="num">78</td><td class="num">8</td></tr><tr><td class="">F2</td><td class="">Acceso de consumidores</td><td class="num">4</td><td class="num"><span class="ok">64</span></td><td class="num"><span class="ok">64</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">65</td><td class="num">53</td><td class="num">6</td></tr><tr><td class="">F3</td><td class="">Inicio del consumidor (novedades)</td><td class="num">4</td><td class="num"><span class="ok">100</span></td><td class="num"><span class="ok">100</span></td><td class="num"><span class="ok">0,004</span></td><td class="num"><span class="ok">0</span></td><td class="num">78</td><td class="num">157</td><td class="num">19</td></tr><tr><td class="">F4</td><td class="">Catálogo de productos (búsqueda)</td><td class="num">6</td><td class="num"><span class="ok">112</span></td><td class="num"><span class="ok">112</span></td><td class="num"><span class="ok">0,004</span></td><td class="num"><span class="ok">0</span></td><td class="num">81</td><td class="num">158</td><td class="num">19</td></tr><tr><td class="">F5</td><td class="">Mis compras (carrito e historial)</td><td class="num">5</td><td class="num"><span class="ok">108</span></td><td class="num"><span class="ok">108</span></td><td class="num"><span class="ok">0,004</span></td><td class="num"><span class="ok">0</span></td><td class="num">84</td><td class="num">155</td><td class="num">19</td></tr><tr><td class="">F6</td><td class="">Portal del trabajador</td><td class="num">7</td><td class="num"><span class="ok">84</span></td><td class="num"><span class="ok">84</span></td><td class="num"><span class="ok">0,011</span></td><td class="num"><span class="ok">0</span></td><td class="num">86</td><td class="num">156</td><td class="num">11</td></tr><tr><td class="">F7</td><td class="">Portal de empresa (resumen)</td><td class="num">5</td><td class="num"><span class="ok">80</span></td><td class="num"><span class="ok">120</span></td><td class="num"><span class="ok">0,013</span></td><td class="num"><span class="ok">0</span></td><td class="num">80</td><td class="num">106</td><td class="num">12</td></tr><tr><td class="">F8</td><td class="">Portal de administración</td><td class="num">7</td><td class="num"><span class="ok">108</span></td><td class="num"><span class="ok">108</span></td><td class="num"><span class="ok">0,006</span></td><td class="num"><span class="ok">0</span></td><td class="num">88</td><td class="num">85</td><td class="num">9</td></tr></tbody></table></div>
+
+<h2>5. Resultados en móvil (4G y CPU 4× más lenta)</h2>
+<div class="chica"><table><thead><tr><th class="">ID</th><th class="">Pantalla</th><th class="num">TTFB</th><th class="num">FCP</th><th class="num">LCP</th><th class="num">CLS</th><th class="num">TBT</th><th class="num">Carga</th><th class="num">Peso (KB)</th><th class="num">Pet.</th></tr></thead><tbody><tr><td class="">F1</td><td class="">Inicio público</td><td class="num">154</td><td class="num"><span class="ok">720</span></td><td class="num"><span class="ok">720</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">711</td><td class="num">58</td><td class="num">5</td></tr><tr><td class="">F2</td><td class="">Acceso de consumidores</td><td class="num">154</td><td class="num"><span class="ok">652</span></td><td class="num"><span class="ok">652</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">853</td><td class="num">53</td><td class="num">6</td></tr><tr><td class="">F3</td><td class="">Inicio del consumidor (novedades)</td><td class="num">154</td><td class="num"><span class="ok">1 556</span></td><td class="num"><span class="ok">1 556</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">1 356</td><td class="num">157</td><td class="num">19</td></tr><tr><td class="">F4</td><td class="">Catálogo de productos (búsqueda)</td><td class="num">154</td><td class="num"><span class="ok">1 636</span></td><td class="num"><span class="ok">1 836</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">1 410</td><td class="num">158</td><td class="num">19</td></tr><tr><td class="">F5</td><td class="">Mis compras (carrito e historial)</td><td class="num">155</td><td class="num"><span class="ok">1 644</span></td><td class="num"><span class="ok">1 644</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">1 410</td><td class="num">155</td><td class="num">19</td></tr><tr><td class="">F6</td><td class="">Portal del trabajador</td><td class="num">154</td><td class="num"><span class="ok">784</span></td><td class="num"><span class="ok">784</span></td><td class="num"><span class="ok">0,003</span></td><td class="num"><span class="ok">37</span></td><td class="num">1 335</td><td class="num">156</td><td class="num">11</td></tr><tr><td class="">F7</td><td class="">Portal de empresa (resumen)</td><td class="num">155</td><td class="num"><span class="ok">788</span></td><td class="num"><span class="ok">1 656</span></td><td class="num"><span class="ok">0,000</span></td><td class="num"><span class="ok">0</span></td><td class="num">1 053</td><td class="num">106</td><td class="num">12</td></tr><tr><td class="">F8</td><td class="">Portal de administración</td><td class="num">155</td><td class="num"><span class="ok">748</span></td><td class="num"><span class="ok">748</span></td><td class="num"><span class="ok">0,001</span></td><td class="num"><span class="ok">0</span></td><td class="num">1 017</td><td class="num">85</td><td class="num">9</td></tr></tbody></table></div>
+
+<h2>6. Análisis</h2>
+<ul>
+<li><b>Escritorio:</b> 8 de 8 pantallas tienen un LCP bueno; la más lenta mostró su contenido principal en 120 ms.</li>
+<li><b>Móvil:</b> 8 de 8 pantallas tienen FCP bueno y 8 de 8, LCP bueno. La más lenta fue «Catálogo de productos (búsqueda)», con un LCP de 1 836 ms; la latencia de la red 4G pesa más que el tamaño de los archivos, porque cada pantalla pide primero sus scripts y después los datos a la API.</li>
+<li><b>Estabilidad visual:</b> todas las pantallas tienen un CLS bueno (máximo 0,013): los contenidos no saltan mientras cargan, tras la corrección descrita en la sección 7.</li>
+<li><b>Peso:</b> la pantalla más pesada en móvil es «Catálogo de productos (búsqueda)» con 158 KB transferidos. Las pantallas no usan frameworks pesados: HTML, CSS y módulos de JavaScript propios, más SweetAlert2 desde un CDN.</li>
+<li><b>Oportunidades de mejora:</b> activar la compresión gzip o brotli del servidor (<code>server.compression.enabled=true</code>), que reduciría el peso transferido en redes móviles.</li>
+</ul>
+
+<h2>7. Hallazgo corregido: saltos visuales (CLS)</h2>
+<p>La primera medición (29/11/2026) encontró que algunas pantallas movían contenido ya visible mientras terminaban de cargar.
+Con un script que registra el origen de cada desplazamiento (<i>layout shift</i>) se identificaron dos causas, se corrigieron y
+se volvieron a medir todas las pantallas; los resultados de las secciones 4 y 5 son los de la versión corregida.</p>
+<div class="chica"><table><thead><tr><th class="">Pantalla</th><th class="">CLS antes</th><th class="">CLS después</th><th class="">Causa</th><th class="">Corrección</th></tr></thead><tbody><tr><td class="">Portal del trabajador (escritorio)</td><td class=""><span class="mal">0,776</span></td><td class=""><span class="ok">0,011</span></td><td class="">Los bloques «Stock disponible» y «Lo que va ganando el local» se pintaban vacíos y la tarjeta del pack, al llegar de la API, los empujaba hacia abajo.</td><td class="">Los bloques empiezan ocultos y se muestran junto con el pack (<code>trabajador.html</code>, <code>trabajador.js</code>).</td></tr><tr><td class="">Portal de empresa (escritorio y móvil)</td><td class=""><span class="mal">0,926</span> / <span class="medio">0,169</span></td><td class=""><span class="ok">0,013</span> / <span class="ok">0,000</span></td><td class="">El «Detalle por establecimiento» se pintaba antes que los indicadores, que al llegar lo empujaban hacia abajo.</td><td class="">El bloque se muestra junto con los indicadores (<code>empresa.html</code>, <code>empresa.js</code>).</td></tr><tr><td class="">Portal del consumidor: inicio, catálogo y compras (móvil)</td><td class=""><span class="medio">0,100 a 0,115</span></td><td class=""><span class="ok">0,000</span></td><td class="">La barra superior se dibuja después de confirmar la sesión y bajaba todo el contenido 115 px.</td><td class="">Se reserva el alto de la barra mientras se construye: 83 px, o 115 px en pantallas de 760 px o menos (<code>portal.css</code>).</td></tr></tbody></table></div>
+<p>Las 318 pruebas automáticas del frontend se ejecutaron después de los cambios, sin fallos.</p>
+
+<h2>8. Conclusiones</h2>
+<ul>
+<li>En escritorio, todas las pantallas cargan su contenido principal en 120 ms o menos.</li>
+<li>En un celular con red 4G y CPU limitada, todas las pantallas muestran su contenido principal dentro del umbral bueno de 2,5 s, lo que respalda el enfoque mobile-first.</li>
+<li>Las tres Core Web Vitals están en el rango bueno en todas las pantallas.</li>
+</ul>
+
+<h2>Anexo. Cómo repetir la prueba</h2>
+<p>Con el backend en ejecución (ver el informe de rendimiento del backend) y Microsoft Edge instalado:</p>
+<pre>cd "docs\informes\Proyecto final\reportes\pruebas-rendimiento"
+node ejecutar-frontend.mjs</pre>
+</body></html>

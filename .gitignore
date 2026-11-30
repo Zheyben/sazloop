@@ -39,9 +39,20 @@ backend/application-local*
 !backend/application-local.properties.example
 
 # Documentación interna del equipo: se conserva en cada computadora, pero no forma
-# parte de la entrega del proyecto final (los entregables están en backend/, frontend/ y la raíz)
-docs/
-diagramas-png/
+# parte de la entrega del proyecto final (los entregables están en backend/, frontend/ y la raíz).
+# Los diagramas en PNG sí se publican, en diagramas-png/.
+# Excepción: se publican los scripts, resultados y evidencias de las pruebas (funcionales, penetración y
+# rendimiento), porque los reportes PDF los citan con la ruta docs/informes/Proyecto final/reportes/.
+docs/*
+!docs/informes/
+docs/informes/*
+!docs/informes/Proyecto final/
+docs/informes/Proyecto final/*
+!docs/informes/Proyecto final/reportes/
+docs/informes/Proyecto final/reportes/__pycache__/
+docs/informes/Proyecto final/reportes/actualizar_cuerpo.py
+docs/informes/Proyecto final/reportes/insertar_anexos.py
+docs/informes/Proyecto final/reportes/generar_presentacion.py
 
 # Archivos temporales de Word y Excel (se crean mientras el documento está abierto)
 ~$*

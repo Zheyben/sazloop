@@ -1,0 +1,92 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe de prueba estática - Frontend</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.45 Arial, Helvetica, sans-serif; color: #1b1f24; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 4px; color: #14532d; }
+h2 { font-size: 13pt; color: #14532d; border-bottom: 2px solid #b7d7c2; padding-bottom: 3px; margin: 22px 0 10px; break-after: avoid; }
+h3 { font-size: 11pt; margin: 14px 0 6px; break-after: avoid; }
+p { margin: 6px 0; }
+.portada { border: 1px solid #b7d7c2; background: #f3f9f5; padding: 16px 18px; border-radius: 6px; }
+.portada .sub { font-size: 12pt; color: #335; margin-bottom: 10px; }
+.meta { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.meta td { padding: 3px 6px; border: none; vertical-align: top; }
+.meta td:first-child { color: #555; width: 34%; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; break-inside: auto; }
+th, td { border: 1px solid #cfd6dd; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #e8f1eb; font-weight: bold; }
+tr { break-inside: avoid; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.tarjetas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.tarjeta { border: 1px solid #cfd6dd; border-radius: 6px; padding: 8px; text-align: center; break-inside: avoid; }
+.tarjeta .t { font-size: 9pt; color: #555; }
+.tarjeta .v { font-size: 17pt; font-weight: bold; margin-top: 2px; }
+.nota { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; color: #fff; font-weight: bold; font-size: 14pt; }
+.A { background: #1f8a4c; } .B { background: #84b31b; } .C { background: #d99a06; }
+.mini { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 9px; color: #fff; font-weight: bold; text-align: center; }
+.pasa { display: inline-block; background: #1f8a4c; color: #fff; padding: 2px 10px; border-radius: 4px; font-weight: bold; }
+.barra { background: #e5e9ed; height: 9px; border-radius: 4px; overflow: hidden; min-width: 110px; }
+.barra span { display: block; height: 100%; background: #1f8a4c; }
+.aviso { border-left: 4px solid #d99a06; background: #fff8e6; padding: 6px 10px; margin: 8px 0; font-size: 9.5pt; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f3f5; padding: 0 3px; border-radius: 3px; }
+pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f3f5; padding: 8px; border-radius: 4px; white-space: pre-wrap; break-inside: avoid; }
+ul { margin: 4px 0 4px 18px; padding: 0; }
+.pie { margin-top: 18px; font-size: 8.5pt; color: #666; border-top: 1px solid #ddd; padding-top: 6px; }
+</style></head><body>
+<div class="portada">
+  <h1>Informe de prueba estática de código</h1>
+  <div class="sub"><b>Frontend (HTML · CSS · JavaScript con módulos ES)</b> · Plataforma Sazloop — «Lo bueno sigue fluyendo»</div>
+  <table class="meta">
+    <tr><td>Curso</td><td>Desarrollo Web Integrado — Proyecto N.º 91 «SalvemosLaComida»</td></tr>
+    <tr><td>Integrantes (Grupo 3)</td><td>Espinoza Caso, Emanuel Anthony<br>Capillo Delgado, Peter Julián Franco<br>Bernuy Sedano, Mirko Daniel<br>Porras Ipanaque, Jhanpier Alejandro<br>Guerra Casas, Piero Leonardo</td></tr>
+    <tr><td>Herramienta</td><td>SonarQube Community Build 26.11.0.134175 (servidor local en Docker)</td></tr>
+    <tr><td>Proyecto en SonarQube</td><td>GRUPO 3 FRONT (clave <code>grupo3-sazloop-frontend</code>), rama <code>main</code></td></tr>
+    <tr><td>Fecha del análisis</td><td>29 de noviembre de 2026</td></tr>
+    <tr><td>Resultado</td><td><span class="pasa">✓ Umbral de calidad: PASA</span> &nbsp; 0 observaciones abiertas · 0 hotspots de seguridad</td></tr>
+  </table>
+</div>
+
+<h2>1. Objetivo y alcance</h2>
+<p>Verificar la calidad del código del frontend de Sazloop antes de la entrega final: confirmar que no tiene vulnerabilidades, errores de fiabilidad ni problemas de mantenibilidad pendientes, y que las pruebas automáticas de las pantallas recorren todo el código JavaScript. Se analizaron las páginas, hojas de estilo y scripts de <code>frontend/</code>; se excluyen la librería externa <code>app/vendor</code>, las pruebas y los archivos generados.</p>
+<p>La prueba estática revisa el código fuente <b>sin ejecutar la aplicación</b>: SonarQube aplica sus reglas de seguridad,
+fiabilidad y mantenibilidad, mide la duplicación y la complejidad, e incorpora la cobertura que generan las pruebas
+automáticas. Como criterio de aceptación se usó el umbral de calidad por defecto de SonarQube (<i>Sonar way</i>):
+ninguna observación nueva, cobertura del código nuevo de al menos 80 % y duplicación del código nuevo de 3 % o menos.</p>
+
+<h2>2. Configuración del análisis</h2>
+<table><thead><tr><th class="">Elemento</th><th class="">Valor</th></tr></thead><tbody><tr><td class="">Escáner</td><td class="">SonarScanner CLI (imagen Docker <code>sonarsource/sonar-scanner-cli</code>), ejecutado desde <code>frontend/</code></td></tr><tr><td class="">Código analizado</td><td class="">JavaScript (2 923 líneas), CSS (1 202) y HTML (998): 38 archivos</td></tr><tr><td class="">Exclusiones</td><td class=""><code>app/vendor/**</code> (generador de QR de terceros), <code>tests/**</code>, <code>documentacion/**</code>, <code>jsdoc/**</code>, <code>coverage/**</code>, <code>node_modules/**</code></td></tr><tr><td class="">Pruebas y cobertura</td><td class="">318 pruebas con el ejecutor de pruebas de Node.js y jsdom (navegador simulado); cobertura en formato LCOV (<code>coverage/lcov.info</code>)</td></tr><tr><td class="">Configuración</td><td class=""><code>frontend/sonar-project.properties</code> y <code>frontend/package.json</code></td></tr><tr><td class="">Umbral de calidad</td><td class="">Sonar way (predeterminado de SonarQube)</td></tr><tr><td class="">Fuente de los datos</td><td class="">API del servidor SonarQube local (<code>/api/measures</code>, <code>/api/issues</code>, <code>/api/hotspots</code>, <code>/api/qualitygates</code>), 29/11/2026. Repositorio: https://github.com/Zheyben/Sazloop</td></tr></tbody></table>
+
+<h2>3. Resultado general</h2>
+<div class="tarjetas"><div class="tarjeta"><div class="t">Seguridad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 vulnerabilidades</div></div></div><div class="tarjeta"><div class="t">Fiabilidad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 errores</div></div></div><div class="tarjeta"><div class="t">Mantenibilidad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 observaciones · deuda 0,0 %</div></div></div><div class="tarjeta"><div class="t">Hotspots de seguridad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 por revisar</div></div></div><div class="tarjeta"><div class="t">Cobertura</div><div class="v">98,3 %</div></div><div class="tarjeta"><div class="t">Pruebas automáticas</div><div class="v">318</div></div><div class="tarjeta"><div class="t">Duplicación</div><div class="v">0,0 %</div></div><div class="tarjeta"><div class="t">Umbral de calidad</div><div class="v"><span class="pasa">PASA</span></div></div></div>
+<p>El frontend obtiene la calificación <b>A</b> en las tres dimensiones de calidad, <b>no tiene observaciones abiertas</b> ni puntos sensibles de seguridad por revisar, y cumple el umbral de calidad. Las 318 pruebas automáticas recorren el <b>100 % de las líneas</b> de JavaScript y el 94,2 % de sus condiciones.</p>
+
+<h2>4. Métricas del código analizado</h2>
+<table><thead><tr><th class="">Métrica</th><th class="num">Valor</th><th class="">Interpretación</th></tr></thead><tbody><tr><td class="">Líneas de código (sin comentarios ni blancos)</td><td class="num">5 123</td><td class="">JavaScript 2 923 · CSS 1 202 · HTML 998</td></tr><tr><td class="">Archivos / funciones</td><td class="num">38 / 418</td><td class="">17 scripts, 16 páginas HTML y 5 hojas de estilo</td></tr><tr><td class="">Complejidad ciclomática</td><td class="num">1 069</td><td class="">Promedio de 2,6 caminos por función</td></tr><tr><td class="">Complejidad cognitiva</td><td class="num">819</td><td class="">Ninguna función supera el límite de SonarQube</td></tr><tr><td class="">Densidad de comentarios</td><td class="num">2,6 %</td><td class="">Funciones comentadas; documentación generada con JSDoc (<code>frontend/documentacion/javadoc</code>)</td></tr><tr><td class="">Cobertura total</td><td class="num">98,3 %</td><td class="">Combina líneas y condiciones</td></tr><tr><td class="">Cobertura de líneas</td><td class="num">100,0 %</td><td class="">3 218 de 3 218 líneas ejecutables</td></tr><tr><td class="">Cobertura de condiciones</td><td class="num">94,2 %</td><td class="">1 272 de 1 350 condiciones (78 sin cubrir)</td></tr><tr><td class="">Líneas duplicadas</td><td class="num">0,0 %</td><td class="">Sin bloques duplicados</td></tr><tr><td class="">Deuda técnica</td><td class="num">0,0 %</td><td class="">Tiempo estimado de corrección pendiente: 0</td></tr></tbody></table>
+
+<h2>5. Comparación con el análisis del 20 de octubre de 2026</h2>
+<p>El docente entregó un análisis inicial del proyecto el 20/10/2026, que se tomó como línea base. La tabla compara ese
+resultado con el análisis final.</p>
+<table><thead><tr><th class="">Indicador</th><th class="">20/10/2026 (inicial)</th><th class="">29/11/2026 (final)</th></tr></thead><tbody><tr><td class="">Seguridad</td><td class=""><span class="mini B">B</span> 8 observaciones</td><td class=""><span class="mini A">A</span> <b>0 observaciones</b></td></tr><tr><td class="">Fiabilidad</td><td class=""><span class="mini C">C</span> 2 observaciones</td><td class=""><span class="mini A">A</span> <b>0 observaciones</b></td></tr><tr><td class="">Mantenibilidad</td><td class=""><span class="mini A">A</span> 58 observaciones</td><td class=""><span class="mini A">A</span> <b>0 observaciones</b> · deuda 0,0 %</td></tr><tr><td class="">Hotspots de seguridad</td><td class="">0</td><td class="">0</td></tr><tr><td class="">Cobertura de pruebas</td><td class="">0,0 % (sin pruebas)</td><td class=""><b>98,3 %</b> (318 pruebas)</td></tr><tr><td class="">Duplicación</td><td class="">0,0 %</td><td class="">0,0 %</td></tr><tr><td class="">Umbral de calidad</td><td class="">—</td><td class=""><span class="pasa">PASA</span></td></tr></tbody></table>
+<div class="aviso">El análisis inicial se realizó en otro servidor y con otra versión de SonarQube (26.7). Algunas reglas cambian
+entre versiones, por lo que la comparación es orientativa regla por regla; los totales y las calificaciones sí son comparables.</div>
+
+<h2>6. Observaciones encontradas y su corrección</h2>
+
+<p>Las 68 observaciones del análisis inicial (8 de seguridad, 2 de fiabilidad y 58 de mantenibilidad) se atendieron en tres etapas:</p>
+<table><thead><tr><th class="">Fecha</th><th class="num">Observaciones</th><th class="">Regla / problema</th><th class="">Corrección aplicada</th></tr></thead><tbody><tr><td class="">26/11/2026</td><td class="num">17</td><td class="">Las 8 de seguridad, las 2 de fiabilidad y 7 de mantenibilidad del análisis inicial</td><td class="">Corrección del código junto con la auditoría (commit <code>019122a</code>). El primer análisis propio, ya con SonarQube 26.11, no reportó ninguna de seguridad ni de fiabilidad</td></tr><tr><td class="">26/11/2026</td><td class="num">51</td><td class=""><code>javascript:S9383</code>: las promesas deben esperarse con <code>await</code>, terminar en <code>.catch</code> o marcarse como ignoradas con <code>void</code></td><td class="">Se revisaron las 51 llamadas. En 50, la función ya maneja sus propios errores o es un aviso visual: se marcaron con <code>void</code>. En <code>compras.js</code>, <code>mostrarCarrito()</code> no manejaba sus errores: se agregó <code>.catch</code> con el aviso «No se pudo mostrar el carrito»</td></tr><tr><td class="">29/11/2026</td><td class="num">1</td><td class=""><code>javascript:S2245</code>: uso de <code>Math.random()</code> (generador predecible) para la clave de cada pedido del carrito, introducido por el ajuste de vista responsive</td><td class="">Se reemplazó por <code>crypto.getRandomValues()</code>, criptográficamente seguro, en la función <code>nuevaClavePedido</code> de <code>ofertas-portal.js</code>; se agregaron 9 pruebas para el código nuevo</td></tr></tbody></table><p>Resultado: el análisis final del 29/11/2026 no reporta ninguna observación abierta.</p>
+
+<h2>7. Cobertura de pruebas por archivo</h2>
+<p>Cobertura total (líneas y condiciones) de cada script. Todas las líneas están cubiertas; el porcentaje restante corresponde a condiciones alternativas poco frecuentes (por ejemplo, valores ausentes en respuestas del servidor). Las páginas HTML y las hojas de estilo no tienen código ejecutable.</p>
+<table><thead><tr><th class="">Script</th><th class="num">Líneas de código</th><th class="num">Cobertura</th><th class="num"></th></tr></thead><tbody><tr><td class=""><code>app/compras.js</code></td><td class="num">454</td><td class="num">98,2 %</td><td class="num"><div class="barra"><span style="width:98.2%"></span></div></td></tr><tr><td class=""><code>app/empresa.js</code></td><td class="num">395</td><td class="num">98,0 %</td><td class="num"><div class="barra"><span style="width:98.0%"></span></div></td></tr><tr><td class=""><code>app/trabajador.js</code></td><td class="num">392</td><td class="num">98,4 %</td><td class="num"><div class="barra"><span style="width:98.4%"></span></div></td></tr><tr><td class=""><code>app/ofertas-portal.js</code></td><td class="num">357</td><td class="num">96,7 %</td><td class="num"><div class="barra"><span style="width:96.7%"></span></div></td></tr><tr><td class=""><code>app/administrador.js</code></td><td class="num">182</td><td class="num">99,0 %</td><td class="num"><div class="barra"><span style="width:99.0%"></span></div></td></tr><tr><td class=""><code>app/qr.js</code></td><td class="num">182</td><td class="num">96,8 %</td><td class="num"><div class="barra"><span style="width:96.8%"></span></div></td></tr><tr><td class=""><code>app/panel.js</code></td><td class="num">162</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class=""><code>app/accesos.js</code></td><td class="num">159</td><td class="num">99,6 %</td><td class="num"><div class="barra"><span style="width:99.6%"></span></div></td></tr><tr><td class=""><code>app/comun.js</code></td><td class="num">148</td><td class="num">99,6 %</td><td class="num"><div class="barra"><span style="width:99.6%"></span></div></td></tr><tr><td class=""><code>app/perfil.js</code></td><td class="num">126</td><td class="num">98,8 %</td><td class="num"><div class="barra"><span style="width:98.8%"></span></div></td></tr><tr><td class=""><code>app/portal.js</code></td><td class="num">125</td><td class="num">98,9 %</td><td class="num"><div class="barra"><span style="width:98.9%"></span></div></td></tr><tr><td class=""><code>app/resenas-portal.js</code></td><td class="num">100</td><td class="num">97,9 %</td><td class="num"><div class="barra"><span style="width:97.9%"></span></div></td></tr><tr><td class=""><code>app/portal-main.js</code></td><td class="num">55</td><td class="num">96,5 %</td><td class="num"><div class="barra"><span style="width:96.5%"></span></div></td></tr><tr><td class=""><code>js/acceso.js</code></td><td class="num">42</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class=""><code>app/notificaciones.js</code></td><td class="num">37</td><td class="num">96,7 %</td><td class="num"><div class="barra"><span style="width:96.7%"></span></div></td></tr><tr><td class=""><code>app/consumidor.js</code></td><td class="num">5</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class=""><code>app/catalogo.js</code></td><td class="num">2</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class=""><b>Total del frontend</b></td><td class="num"><b>2 923</b></td><td class="num"><b>98,3 %</b></td><td class="num"><div class="barra"><span style="width:98.3%"></span></div></td></tr></tbody></table>
+
+<h2>8. Conclusiones</h2>
+<ul><li>El frontend cumple el umbral de calidad de SonarQube con calificación <b>A</b> en seguridad, fiabilidad y mantenibilidad, sin observaciones ni hotspots pendientes.</li><li>Las 68 observaciones del análisis inicial se corrigieron, incluidas las 8 de seguridad, y se detectó y corrigió a tiempo un nuevo riesgo (generador de números predecible) introducido en el último ajuste de la interfaz.</li><li>La cobertura pasó de 0 % a <b>98,3 %</b>, con el 100 % de las líneas de JavaScript recorridas por 318 pruebas que simulan el uso real de cada pantalla.</li><li>No hay código duplicado, y la documentación del código se genera automáticamente con JSDoc.</li></ul>
+
+<h2>Anexo. Cómo repetir el análisis</h2>
+<p>Requisitos: Docker Desktop con el contenedor de SonarQube iniciado (<code>docker start sonarqube</code>), Node.js 22 o superior
+y un token de SonarQube (<i>My Account → Security</i>) guardado en la variable de entorno <code>SONAR_TOKEN</code>.</p>
+<pre>cd frontend
+npm install          # solo la primera vez
+npm run test:cobertura
+docker run --rm -e SONAR_TOKEN=$env:SONAR_TOKEN -e SONAR_HOST_URL=http://host.docker.internal:9000 `
+  -v &quot;${PWD}:/usr/src&quot; sonarsource/sonar-scanner-cli</pre>
+</body></html>

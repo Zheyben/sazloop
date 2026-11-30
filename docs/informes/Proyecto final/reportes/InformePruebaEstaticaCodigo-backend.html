@@ -1,0 +1,94 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe de prueba estática - Backend</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.45 Arial, Helvetica, sans-serif; color: #1b1f24; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 4px; color: #14532d; }
+h2 { font-size: 13pt; color: #14532d; border-bottom: 2px solid #b7d7c2; padding-bottom: 3px; margin: 22px 0 10px; break-after: avoid; }
+h3 { font-size: 11pt; margin: 14px 0 6px; break-after: avoid; }
+p { margin: 6px 0; }
+.portada { border: 1px solid #b7d7c2; background: #f3f9f5; padding: 16px 18px; border-radius: 6px; }
+.portada .sub { font-size: 12pt; color: #335; margin-bottom: 10px; }
+.meta { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.meta td { padding: 3px 6px; border: none; vertical-align: top; }
+.meta td:first-child { color: #555; width: 34%; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; break-inside: auto; }
+th, td { border: 1px solid #cfd6dd; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #e8f1eb; font-weight: bold; }
+tr { break-inside: avoid; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.tarjetas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.tarjeta { border: 1px solid #cfd6dd; border-radius: 6px; padding: 8px; text-align: center; break-inside: avoid; }
+.tarjeta .t { font-size: 9pt; color: #555; }
+.tarjeta .v { font-size: 17pt; font-weight: bold; margin-top: 2px; }
+.nota { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; color: #fff; font-weight: bold; font-size: 14pt; }
+.A { background: #1f8a4c; } .B { background: #84b31b; } .C { background: #d99a06; }
+.mini { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 9px; color: #fff; font-weight: bold; text-align: center; }
+.pasa { display: inline-block; background: #1f8a4c; color: #fff; padding: 2px 10px; border-radius: 4px; font-weight: bold; }
+.barra { background: #e5e9ed; height: 9px; border-radius: 4px; overflow: hidden; min-width: 110px; }
+.barra span { display: block; height: 100%; background: #1f8a4c; }
+.aviso { border-left: 4px solid #d99a06; background: #fff8e6; padding: 6px 10px; margin: 8px 0; font-size: 9.5pt; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f3f5; padding: 0 3px; border-radius: 3px; }
+pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f3f5; padding: 8px; border-radius: 4px; white-space: pre-wrap; break-inside: avoid; }
+ul { margin: 4px 0 4px 18px; padding: 0; }
+.pie { margin-top: 18px; font-size: 8.5pt; color: #666; border-top: 1px solid #ddd; padding-top: 6px; }
+</style></head><body>
+<div class="portada">
+  <h1>Informe de prueba estática de código</h1>
+  <div class="sub"><b>Backend (API REST · Java 21 · Spring Boot 4.1)</b> · Plataforma Sazloop — «Lo bueno sigue fluyendo»</div>
+  <table class="meta">
+    <tr><td>Curso</td><td>Desarrollo Web Integrado — Proyecto N.º 91 «SalvemosLaComida»</td></tr>
+    <tr><td>Integrantes (Grupo 3)</td><td>Espinoza Caso, Emanuel Anthony<br>Capillo Delgado, Peter Julián Franco<br>Bernuy Sedano, Mirko Daniel<br>Porras Ipanaque, Jhanpier Alejandro<br>Guerra Casas, Piero Leonardo</td></tr>
+    <tr><td>Herramienta</td><td>SonarQube Community Build 26.11.0.134175 (servidor local en Docker)</td></tr>
+    <tr><td>Proyecto en SonarQube</td><td>GRUPO 3 (clave <code>grupo3-sazloop-backend</code>), rama <code>main</code></td></tr>
+    <tr><td>Fecha del análisis</td><td>29 de noviembre de 2026</td></tr>
+    <tr><td>Resultado</td><td><span class="pasa">✓ Umbral de calidad: PASA</span> &nbsp; 0 observaciones abiertas · 0 hotspots de seguridad</td></tr>
+  </table>
+</div>
+
+<h2>1. Objetivo y alcance</h2>
+<p>Verificar la calidad del código del backend de Sazloop antes de la entrega final: confirmar que no tiene vulnerabilidades, errores de fiabilidad ni problemas de mantenibilidad pendientes, y que las pruebas automáticas recorren prácticamente todo el código. Se analizaron las fuentes de <code>backend/src/main/java</code> y el <code>pom.xml</code>; las pruebas de <code>backend/src/test/java</code> se usan para medir la cobertura.</p>
+<p>La prueba estática revisa el código fuente <b>sin ejecutar la aplicación</b>: SonarQube aplica sus reglas de seguridad,
+fiabilidad y mantenibilidad, mide la duplicación y la complejidad, e incorpora la cobertura que generan las pruebas
+automáticas. Como criterio de aceptación se usó el umbral de calidad por defecto de SonarQube (<i>Sonar way</i>):
+ninguna observación nueva, cobertura del código nuevo de al menos 80 % y duplicación del código nuevo de 3 % o menos.</p>
+
+<h2>2. Configuración del análisis</h2>
+<table><thead><tr><th class="">Elemento</th><th class="">Valor</th></tr></thead><tbody><tr><td class="">Escáner</td><td class="">SonarScanner para Maven (<code>sonar-maven-plugin</code> 5.1), ejecutado desde <code>backend/</code></td></tr><tr><td class="">Código analizado</td><td class="">Java (5 059 líneas) y XML (131 líneas): 144 archivos</td></tr><tr><td class="">Pruebas y cobertura</td><td class="">239 pruebas JUnit 5 + Spring Boot Test con base H2 (perfil <code>dev</code>); cobertura con JaCoCo 0.8.13 (<code>target/site/jacoco/jacoco.xml</code>)</td></tr><tr><td class="">Configuración</td><td class="">Propiedades <code>sonar.*</code> en <code>backend/pom.xml</code></td></tr><tr><td class="">Umbral de calidad</td><td class="">Sonar way (predeterminado de SonarQube)</td></tr><tr><td class="">Fuente de los datos</td><td class="">API del servidor SonarQube local (<code>/api/measures</code>, <code>/api/issues</code>, <code>/api/hotspots</code>, <code>/api/qualitygates</code>), 29/11/2026. Repositorio: https://github.com/Zheyben/Sazloop</td></tr></tbody></table>
+
+<h2>3. Resultado general</h2>
+<div class="tarjetas"><div class="tarjeta"><div class="t">Seguridad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 vulnerabilidades</div></div></div><div class="tarjeta"><div class="t">Fiabilidad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 errores</div></div></div><div class="tarjeta"><div class="t">Mantenibilidad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 observaciones · deuda 0,0 %</div></div></div><div class="tarjeta"><div class="t">Hotspots de seguridad</div><div class="v"><span class="nota A">A</span><div style='font-size:9pt'>0 por revisar</div></div></div><div class="tarjeta"><div class="t">Cobertura</div><div class="v">98,6 %</div></div><div class="tarjeta"><div class="t">Pruebas automáticas</div><div class="v">239</div></div><div class="tarjeta"><div class="t">Duplicación</div><div class="v">0,3 %</div></div><div class="tarjeta"><div class="t">Umbral de calidad</div><div class="v"><span class="pasa">PASA</span></div></div></div>
+<p>El backend obtiene la calificación <b>A</b> en las tres dimensiones de calidad, <b>no tiene observaciones abiertas</b> ni puntos sensibles de seguridad por revisar, y cumple el umbral de calidad. Las 239 pruebas automáticas cubren el 99,0 % de las líneas y el 97,8 % de las condiciones (ramas) del código.</p>
+
+<h2>4. Métricas del código analizado</h2>
+<table><thead><tr><th class="">Métrica</th><th class="num">Valor</th><th class="">Interpretación</th></tr></thead><tbody><tr><td class="">Líneas de código (sin comentarios ni blancos)</td><td class="num">5 190</td><td class="">Java 5 059 · XML 131</td></tr><tr><td class="">Archivos / clases / métodos</td><td class="num">144 / 177 / 339</td><td class="">Seis módulos de dominio más <code>shared</code> y <code>demo</code></td></tr><tr><td class="">Complejidad ciclomática</td><td class="num">757</td><td class="">Promedio de 2,2 caminos por método: métodos cortos y fáciles de probar</td></tr><tr><td class="">Complejidad cognitiva</td><td class="num">369</td><td class="">Ningún método supera el límite de 15 que exige SonarQube</td></tr><tr><td class="">Densidad de comentarios</td><td class="num">5,9 %</td><td class="">Javadoc en clases y métodos públicos (ver <code>backend/documentacion/javadoc</code>)</td></tr><tr><td class="">Cobertura total</td><td class="num">98,6 %</td><td class="">Combina líneas y condiciones</td></tr><tr><td class="">Cobertura de líneas</td><td class="num">99,0 %</td><td class="">1 737 de 1 755 líneas ejecutables (18 sin cubrir)</td></tr><tr><td class="">Cobertura de condiciones</td><td class="num">97,8 %</td><td class="">804 de 822 condiciones (18 sin cubrir)</td></tr><tr><td class="">Líneas duplicadas</td><td class="num">0,3 %</td><td class="">2 bloques duplicados</td></tr><tr><td class="">Deuda técnica</td><td class="num">0,0 %</td><td class="">Tiempo estimado de corrección pendiente: 0</td></tr></tbody></table>
+
+<h2>5. Comparación con el análisis del 20 de octubre de 2026</h2>
+<p>El docente entregó un análisis inicial del proyecto el 20/10/2026, que se tomó como línea base. La tabla compara ese
+resultado con el análisis final.</p>
+<table><thead><tr><th class="">Indicador</th><th class="">20/10/2026 (inicial)</th><th class="">29/11/2026 (final)</th></tr></thead><tbody><tr><td class="">Seguridad</td><td class=""><span class="mini A">A</span> 0 observaciones</td><td class=""><span class="mini A">A</span> 0 observaciones</td></tr><tr><td class="">Fiabilidad</td><td class=""><span class="mini C">C</span> 46 observaciones</td><td class=""><span class="mini A">A</span> <b>0 observaciones</b></td></tr><tr><td class="">Mantenibilidad</td><td class=""><span class="mini A">A</span> 59 observaciones · deuda 0,2 %</td><td class=""><span class="mini A">A</span> <b>0 observaciones</b> · deuda 0,0 %</td></tr><tr><td class="">Hotspots de seguridad</td><td class="">0</td><td class="">0</td></tr><tr><td class="">Cobertura de pruebas</td><td class="">0,0 % (0 pruebas medidas)</td><td class=""><b>98,6 %</b> (239 pruebas)</td></tr><tr><td class="">Duplicación</td><td class="">0,4 % (2 bloques)</td><td class="">0,3 % (2 bloques)</td></tr><tr><td class="">Líneas de código</td><td class="">4 494</td><td class="">5 190</td></tr><tr><td class="">Umbral de calidad</td><td class="">—</td><td class=""><span class="pasa">PASA</span></td></tr></tbody></table>
+<div class="aviso">El análisis inicial se realizó en otro servidor y con otra versión de SonarQube (26.7). Algunas reglas cambian
+entre versiones, por lo que la comparación es orientativa regla por regla; los totales y las calificaciones sí son comparables.</div>
+
+<h2>6. Observaciones encontradas y su corrección</h2>
+
+<h3>6.1 Observaciones del análisis inicial (20/10/2026)</h3>
+<p>El análisis inicial reportó 46 observaciones de fiabilidad y 59 de mantenibilidad. Una misma regla (S8688) cuenta en las dos
+dimensiones. Todas se corrigieron el 26/11/2026 (commit <code>019122a</code>, «Corrección a la par de la auditoría de SC»).</p>
+<table><thead><tr><th class="">Regla</th><th class="">Descripción</th><th class="num">Cant.</th><th class="">Corrección aplicada</th></tr></thead><tbody><tr><td class="">java:S8688</td><td class="">Los métodos <code>.now()</code> deben indicar la zona horaria</td><td class="num">43</td><td class="">Se creó la clase <code>shared/Tiempo</code>, el reloj único del sistema en la zona <code>America/Lima</code>; todas las fechas usan <code>Tiempo.ahora()</code> y <code>Tiempo.hoy()</code></td></tr><tr><td class="">java:S1659</td><td class="">No declarar varias variables en una misma línea</td><td class="num">4</td><td class="">Una declaración por línea en <code>IndicadoresEmpresaService</code></td></tr><tr><td class="">java:S1135</td><td class="">Comentarios <code>TODO</code> pendientes</td><td class="num">3</td><td class="">Se completaron o retiraron las tareas pendientes</td></tr><tr><td class="">java:S3776</td><td class="">Complejidad cognitiva mayor a 15</td><td class="num">3</td><td class="">Se dividieron los métodos en métodos auxiliares más pequeños</td></tr><tr><td class="">java:S6218</td><td class=""><code>record</code> con arreglos sin <code>equals</code>/<code>hashCode</code></td><td class="num">3</td><td class="">Se sobrescribieron <code>equals</code>, <code>hashCode</code> y <code>toString</code> en los 3 <code>record</code> con arreglos de bytes</td></tr><tr><td class="">java:S1192</td><td class="">Textos literales duplicados</td><td class="num">2</td><td class="">Se reemplazaron por constantes</td></tr><tr><td class="">java:S3358</td><td class="">Operadores ternarios anidados</td><td class="num">2</td><td class="">Se reescribieron como sentencias independientes</td></tr><tr><td class="">java:S107</td><td class="">Método con demasiados parámetros (11)</td><td class="num">1</td><td class="">Se reorganizó el método de carga de datos de demostración</td></tr><tr><td class="">java:S1612</td><td class="">Lambda reemplazable por referencia a método</td><td class="num">1</td><td class="">Se usó <code>Resena::getCalificacion</code></td></tr></tbody></table>
+<h3>6.2 Observaciones del primer análisis propio (26/11/2026)</h3>
+<table><thead><tr><th class="">Regla</th><th class="">Problema</th><th class="">Corrección</th></tr></thead><tbody><tr><td class="">java:S8786</td><td class="">La expresión regular <code>[.\s]+$</code> de <code>RevisionAfiliacionService</code> podía volverse lenta con textos especiales (<i>backtracking</i>)</td><td class="">Se reemplazó por un recorrido del texto desde el final que quita puntos y espacios; mismo resultado y sin riesgo de lentitud</td></tr><tr><td class="">java:S8700</td><td class="">Una prueba calculaba una duración entre dos <code>LocalDateTime</code>, que no tienen zona horaria</td><td class="">La prueba compara dos <code>ZonedDateTime</code> en la zona <code>America/Lima</code></td></tr></tbody></table><p>Resultado: el análisis final del 29/11/2026 no reporta ninguna observación abierta.</p>
+
+<h2>7. Cobertura de pruebas por módulo</h2>
+<p>Cobertura total (líneas y condiciones) de cada módulo del paquete <code>com.sazloop</code>. Las líneas sin cubrir se concentran en el módulo <code>demo</code>, que solo carga datos de demostración en la base H2 y no forma parte de la lógica de negocio.</p>
+<table><thead><tr><th class="">Módulo</th><th class="num">Líneas de código</th><th class="num">Cobertura</th><th class="num"></th></tr></thead><tbody><tr><td class="">afiliacion — solicitudes, documentos y revisión</td><td class="num">1 264</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class="">identidad — usuarios, empresas y locales</td><td class="num">1 241</td><td class="num">98,7 %</td><td class="num"><div class="barra"><span style="width:98.7%"></span></div></td></tr><tr><td class="">reservas — reservas, retención de stock y recojo</td><td class="num">1 029</td><td class="num">98,8 %</td><td class="num"><div class="barra"><span style="width:98.8%"></span></div></td></tr><tr><td class="">ofertas — packs, variantes y publicación</td><td class="num">692</td><td class="num">98,7 %</td><td class="num"><div class="barra"><span style="width:98.7%"></span></div></td></tr><tr><td class="">experiencia — reseñas, notificaciones e impacto</td><td class="num">369</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class="">transacciones — pagos, boletas y comisiones</td><td class="num">205</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class="">demo — datos de demostración (H2)</td><td class="num">157</td><td class="num">78,6 %</td><td class="num"><div class="barra"><span style="width:78.6%"></span></div></td></tr><tr><td class="">shared — sesiones, reloj y límite de intentos</td><td class="num">88</td><td class="num">100,0 %</td><td class="num"><div class="barra"><span style="width:100.0%"></span></div></td></tr><tr><td class=""><b>Total del backend</b></td><td class="num"><b>5 059</b></td><td class="num"><b>98,6 %</b></td><td class="num"><div class="barra"><span style="width:98.6%"></span></div></td></tr></tbody></table>
+
+<h2>8. Conclusiones</h2>
+<ul><li>El backend cumple el umbral de calidad de SonarQube con calificación <b>A</b> en seguridad, fiabilidad y mantenibilidad, sin observaciones ni hotspots pendientes.</li><li>Las 105 observaciones del análisis inicial se corrigieron. La principal, el uso de fechas sin zona horaria (43 casos), se resolvió con un reloj único en la hora de Perú, lo que además evita errores en los horarios de recojo si el servidor corre en otra zona.</li><li>La cobertura pasó de 0 % a <b>98,6 %</b> gracias a 239 pruebas automáticas que incluyen casos de error y validación de reglas de negocio.</li><li>La complejidad y la duplicación se mantienen bajas (0,3 %), lo que facilita el mantenimiento por cualquier integrante del equipo.</li></ul>
+
+<h2>Anexo. Cómo repetir el análisis</h2>
+<p>Requisitos: Docker Desktop con el contenedor de SonarQube iniciado (<code>docker start sonarqube</code>), Java 21
+y un token de SonarQube (<i>My Account → Security</i>) guardado en la variable de entorno <code>SONAR_TOKEN</code>.</p>
+<pre>cd backend
+$env:SPRING_PROFILES_ACTIVE = &quot;dev&quot;
+.\mvnw.cmd clean verify sonar:sonar &quot;-Dsonar.scm.disabled=true&quot;</pre>
+</body></html>

@@ -1,0 +1,140 @@
+{
+  "fecha": "2026-11-30T00:18:45.775Z",
+  "resultados": [
+    {
+      "id": "PT-01",
+      "owasp": "A03 Inyección",
+      "titulo": "Inyección SQL en el inicio de sesión",
+      "ataque": "Correo «' OR '1'='1' --» y una contraseña cualquiera, para intentar entrar sin credenciales.",
+      "evidencia": "HTTP 400 y HTTP 400: no se concede acceso ni se produce un error interno. JPA usa consultas parametrizadas.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-02",
+      "owasp": "A03 Inyección",
+      "titulo": "Inyección SQL en los filtros de búsqueda",
+      "ataque": "Filtros distrito=«' OR '1'='1» y dirección=«x'; DROP TABLE reservas; --».",
+      "evidencia": "HTTP 200 con 0 resultados (el texto se trata como dato, no como SQL); HTTP 200; las 4 ofertas siguen intactas.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-03",
+      "owasp": "A03 Inyección",
+      "titulo": "XSS almacenado en el nombre del usuario",
+      "ataque": "Registrar una cuenta cuyo nombre es «<img src=x onerror=\"window.atacado=1\">» y abrir el portal donde se muestra.",
+      "evidencia": "Registro HTTP 201. El nombre se muestra como texto: no se creó la imagen (no) ni se ejecutó el código (no). El frontend usa textContent en lugar de innerHTML.",
+      "resultado": "Resiste el ataque",
+      "captura": "PT-03.png"
+    },
+    {
+      "id": "PT-04",
+      "owasp": "A01 Control de acceso",
+      "titulo": "Cancelar la compra de otra persona (IDOR)",
+      "ataque": "La consumidora 2 envía POST /api/compras/5/cancelar, la compra de la consumidora 1.",
+      "evidencia": "HTTP 404: la compra ajena no existe para la atacante y sigue CONFIRMADA.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-05",
+      "owasp": "A01 Control de acceso",
+      "titulo": "Reseñar la compra de otra persona",
+      "ataque": "La consumidora 2 envía una reseña para la reserva 5, que no le pertenece.",
+      "evidencia": "HTTP 404: «404 NOT_FOUND».",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-06",
+      "owasp": "A01 Control de acceso",
+      "titulo": "Usar funciones de administrador o de trabajador sin ese rol",
+      "ataque": "Con la sesión de una consumidora, llamar a la lista de solicitudes del administrador y al resumen del local.",
+      "evidencia": "Solicitudes HTTP 401; resumen del local HTTP 401; resolver solicitud HTTP 401. Cada rol tiene su propia sesión.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-07",
+      "owasp": "A01 Control de acceso",
+      "titulo": "Trabajador consultando el código de recojo de otro local",
+      "ataque": "El trabajador de Oriente Pan busca el código ABEFDE64-8CC0-4A, que pertenece a Aurora Miraflores.",
+      "evidencia": "Consulta HTTP 404; intento de entrega HTTP 404.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-08",
+      "owasp": "A01 Control de acceso",
+      "titulo": "Propietario revisando documentos de un local ajeno",
+      "ataque": "El dueño de Oriente Pan pide la documentación del local de Aurora (id 2).",
+      "evidencia": "Documentación HTTP 404; descarga de archivo HTTP 404.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-09",
+      "owasp": "A04 Diseño inseguro",
+      "titulo": "Manipular cantidades o variantes en la compra",
+      "ataque": "Enviar cantidades negativas o en cero y una variante que pertenece a otra oferta para pagar menos.",
+      "evidencia": "Cantidad negativa HTTP 400; cantidad cero HTTP 400; variante ajena HTTP 409 «Stock insuficiente o variante ajena a la oferta». El precio lo calcula siempre el servidor.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-10",
+      "owasp": "A04 Diseño inseguro",
+      "titulo": "Subir un archivo peligroso como documento",
+      "ataque": "Adjuntar como «licencia» un archivo HTML con código JavaScript y un ejecutable renombrado.",
+      "evidencia": "Archivo HTML HTTP 400 «Adjunta un archivo PDF, PNG o JPG»; ejecutable con extensión .pdf HTTP 400 «Adjunta un archivo PDF, PNG o JPG». El servidor revisa el contenido real, no solo la extensión.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-11",
+      "owasp": "A07 Autenticación",
+      "titulo": "Fuerza bruta contra una contraseña",
+      "ataque": "Probar 6 contraseñas seguidas contra la misma cuenta.",
+      "evidencia": "Respuestas: HTTP 401, 401, 401, 401, 401, 429. Tras 5 fallos la cuenta se bloquea 5 minutos, incluso con la contraseña correcta.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-12",
+      "owasp": "A07 Autenticación",
+      "titulo": "Descubrir qué correos están registrados",
+      "ataque": "Comparar la respuesta al ingresar con un correo inexistente y con un correo real con contraseña incorrecta.",
+      "evidencia": "Ambos HTTP 401 con el mismo mensaje «Credenciales inválidas» (376 ms y 429 ms): no se revela si la cuenta existe.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-13",
+      "owasp": "A07 Autenticación",
+      "titulo": "Robo o fijación de la cookie de sesión",
+      "ataque": "Revisar los atributos de la cookie y si su identificador cambia al iniciar sesión.",
+      "evidencia": "Cookie: «JSESSIONID=…; Path=/; HttpOnly; SameSite=Lax». HttpOnly impide leerla con JavaScript; SameSite=Lax limita el envío desde otros sitios (CSRF); el identificador cambia al iniciar sesión.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    },
+    {
+      "id": "PT-14",
+      "owasp": "A05 Configuración",
+      "titulo": "Cabeceras de seguridad HTTP",
+      "ataque": "Revisar si el servidor envía CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy.",
+      "evidencia": "5 de 5 cabeceras presentes (content-security-policy, x-frame-options, x-content-type-options, referrer-policy, permissions-policy). La interfaz carga con la política activa (captura).",
+      "resultado": "Resiste el ataque",
+      "captura": "PT-14.png"
+    },
+    {
+      "id": "PT-15",
+      "owasp": "A05 Configuración",
+      "titulo": "Mensajes de error con información interna",
+      "ataque": "Provocar errores (JSON mal formado, ruta inexistente, identificador no numérico) y revisar si exponen trazas o versiones.",
+      "evidencia": "JSON mal formado HTTP 400; ruta inexistente HTTP 404; id no numérico HTTP 400. Ninguna respuesta incluye trazas de Java ni versiones del servidor.",
+      "resultado": "Resiste el ataque",
+      "captura": null
+    }
+  ]
+}

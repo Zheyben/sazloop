@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sazloop · Diagrama de módulos del frontend</title>
+<!--
+  Fuente editable del diagrama del frontend (frontend/DiagramaClases.png).
+  Para regenerar el PNG (desde PowerShell):
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars `
+    --force-device-scale-factor=1 --window-size=2400,1440 --screenshot="frontend\DiagramaClases.png" `
+    "file:///C:/ruta/al/proyecto/docs/diagramas-editables/04-Diagrama de modulos del frontend.html"
+-->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { width: 2400px; height: 1440px; position: relative; font: 13px/1.35 Arial, Helvetica, sans-serif; color: #111; overflow: hidden; }
+  h1 { position: absolute; left: 30px; top: 18px; margin: 0; font-size: 22px; }
+  h1 small { font-weight: normal; color: #555; font-size: 15px; margin-left: 10px; }
+  .pkg { position: absolute; z-index: 0; }
+  .pkg > b { position: absolute; left: 16px; top: 10px; font-size: 13px; letter-spacing: .02em; }
+  svg { position: absolute; inset: 0; z-index: 1; }
+  .box { position: absolute; z-index: 2; background: #fff; border: 1px solid #222; font-size: 12px; }
+  .box .hd { text-align: center; padding: 5px 6px 6px; }
+  .box .hd i { display: block; font-style: normal; color: #555; font-size: 11px; }
+  .box .hd b { font-size: 13px; }
+  .box .c { border-top: 1px solid #222; padding: 5px 7px; }
+  .box .c div { white-space: nowrap; }
+  .box .c.wrap div { white-space: normal; }
+  .muted { color: #666; }
+  .cols { display: grid; gap: 0 18px; }
+  .lbl { position: absolute; z-index: 2; font-size: 11px; color: #333; background: #fff; padding: 0 3px; }
+  .legend { position: absolute; z-index: 2; border: 1px solid #999; background: #fff; padding: 12px 16px; font-size: 12.5px; }
+  .legend h3 { margin: 0 0 8px; font-size: 13px; }
+  .legend p { margin: 6px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { border: 1px solid #222; background: #fff; padding: 4px 10px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<h1>SAZLOOP · FRONTEND — Diagrama de módulos<small>(equivalente al diagrama de clases: el frontend usa módulos ES de JavaScript, no clases)</small></h1>
+
+<!-- Paquetes -->
+<div class="pkg" style="left:30px;top:70px;width:530px;height:750px;background:#fff4e8"><b style="color:#b85c00">ACCESO Y COMPRA PRESENCIAL</b></div>
+<div class="pkg" style="left:590px;top:70px;width:980px;height:750px;background:#fdf9e3"><b style="color:#8a7000">PORTAL DEL CONSUMIDOR</b></div>
+<div class="pkg" style="left:1600px;top:70px;width:770px;height:750px;background:#eef3fb"><b style="color:#2b5fb4">PANELES DE GESTIÓN</b></div>
+<div class="pkg" style="left:30px;top:870px;width:1540px;height:310px;background:#f1f1f1"><b style="color:#444">COMPARTIDO</b></div>
+<div class="pkg" style="left:30px;top:1240px;width:2340px;height:170px;background:#eaf5ec"><b style="color:#1d6b35">BACKEND · API REST (Spring Boot, prefijo /api)</b></div>
+
+<!-- ACCESO -->
+<div class="box" style="left:60px;top:110px;width:220px;height:190px">
+  <div class="hd"><i>«script»</i><b>js/acceso.js</b></div>
+  <div class="c"><div>página: index.html</div></div>
+  <div class="c wrap"><div>Abre el modal para elegir el portal de ingreso.</div><div class="muted">2 funciones internas</div></div>
+</div>
+<div class="box" style="left:310px;top:110px;width:230px;height:230px">
+  <div class="hd"><i>«script»</i><b>app/accesos.js</b></div>
+  <div class="c"><div>páginas: acceso-consumidor.html</div><div style="padding-left:52px">acceso-locales.html</div><div style="padding-left:52px">acceso-administrador.html</div></div>
+  <div class="c"><div>api: /sesion, /usuarios</div><div style="padding-left:28px">/local/sesion</div><div style="padding-left:28px">/administradores/sesion</div></div>
+  <div class="c muted"><div>6 funciones internas</div></div>
+</div>
+<div class="box" style="left:60px;top:400px;width:220px;height:200px">
+  <div class="hd"><i>«script»</i><b>app/qr.js</b></div>
+  <div class="c"><div>página: qr.html</div><div>api: /sesion, /ofertas</div></div>
+  <div class="c wrap"><div>Compra presencial desde el QR del establecimiento.</div><div class="muted">5 funciones internas</div></div>
+</div>
+
+<!-- PORTAL DEL CONSUMIDOR -->
+<div class="box" style="left:610px;top:110px;width:210px;height:200px">
+  <div class="hd"><i>«módulo»</i><b>resenas-portal.js</b></div>
+  <div class="c"><div>api: /compras/mias</div></div>
+  <div class="c"><div>+ abrirResena(compra, alTerminar)</div><div>+ avisarResenasPendientes()</div><div class="muted">4 funciones internas</div></div>
+</div>
+<div class="box" style="left:960px;top:110px;width:210px;height:200px">
+  <div class="hd"><i>«script de entrada»</i><b>portal-main.js</b></div>
+  <div class="c"><div>páginas: consumidor.html,</div><div>catalogo.html, compras.html,</div><div>perfil.html, notificaciones.html</div></div>
+  <div class="c wrap"><div>Monta la sección según la página abierta.</div></div>
+</div>
+<div class="box" style="left:1310px;top:110px;width:210px;height:200px">
+  <div class="hd"><i>«módulo»</i><b>portal.js</b></div>
+  <div class="c"><div>api: /sesion, /notificaciones</div></div>
+  <div class="c"><div>+ iniciarPortal(activa)</div><div>+ actualizarNav(activa)</div><div>+ leerCarrito(usuarioId)</div><div>+ guardarCarrito(usuarioId, pedidos)</div><div>+ actualizarCampana(avisos)</div><div>+ icono(nombre)</div></div>
+</div>
+
+<div class="box" style="left:610px;top:400px;width:160px;height:170px">
+  <div class="hd"><i>«módulo»</i><b>consumidor.js</b></div>
+  <div class="c wrap"><div>Inicio del consumidor</div></div>
+  <div class="c"><div>+ montarInicio(usuario)</div></div>
+</div>
+<div class="box" style="left:790px;top:400px;width:160px;height:170px">
+  <div class="hd"><i>«módulo»</i><b>catalogo.js</b></div>
+  <div class="c wrap"><div>Catálogo de productos</div></div>
+  <div class="c"><div>+ montarCatalogo(usuario)</div></div>
+</div>
+<div class="box" style="left:970px;top:400px;width:190px;height:170px">
+  <div class="hd"><i>«módulo»</i><b>compras.js</b></div>
+  <div class="c"><div>api: /compras, /compras/lote</div><div style="padding-left:28px">/compras/mias, /ofertas</div></div>
+  <div class="c"><div>+ montarCompras(usuario)</div><div class="muted">16 funciones internas</div></div>
+</div>
+<div class="box" style="left:1180px;top:400px;width:160px;height:170px">
+  <div class="hd"><i>«módulo»</i><b>perfil.js</b></div>
+  <div class="c"><div>api: /perfil</div><div style="padding-left:28px">/perfil/contrasena</div><div style="padding-left:28px">/perfil/foto</div></div>
+  <div class="c"><div>+ montarPerfil(usuario)</div></div>
+</div>
+<div class="box" style="left:1360px;top:400px;width:160px;height:170px">
+  <div class="hd"><i>«módulo»</i><b>notificaciones.js</b></div>
+  <div class="c"><div>api: /notificaciones</div></div>
+  <div class="c"><div>+ montarNotificaciones()</div><div class="muted">2 funciones internas</div></div>
+</div>
+
+<div class="box" style="left:610px;top:660px;width:340px;height:130px">
+  <div class="hd"><i>«módulo»</i><b>ofertas-portal.js</b></div>
+  <div class="c"><div>api: /ofertas</div></div>
+  <div class="c"><div>+ iniciarOfertas(usuario, limite)</div><div class="muted">20 funciones internas (filtros, tarjetas, carrito)</div></div>
+</div>
+
+<!-- PANELES DE GESTIÓN -->
+<div class="box" style="left:1630px;top:110px;width:230px;height:250px">
+  <div class="hd"><i>«script de entrada»</i><b>trabajador.js</b></div>
+  <div class="c"><div>página: trabajador.html</div></div>
+  <div class="c"><div>api: /local/sesion</div><div style="padding-left:28px">/local/resumen</div><div style="padding-left:28px">/local/packs</div><div style="padding-left:28px">/local/recojos</div></div>
+  <div class="c wrap"><div>Ofertas del local y confirmación de recojos.</div><div class="muted">23 funciones internas</div></div>
+</div>
+<div class="box" style="left:1880px;top:110px;width:230px;height:250px">
+  <div class="hd"><i>«script de entrada»</i><b>empresa.js</b></div>
+  <div class="c"><div>página: empresa.html</div></div>
+  <div class="c"><div>api: /sesion, /empresas</div><div style="padding-left:28px">/empresas/actual</div><div style="padding-left:28px">/establecimientos</div><div style="padding-left:28px">/notificaciones</div></div>
+  <div class="c wrap"><div>Empresa, locales y documentos.</div><div class="muted">21 funciones internas</div></div>
+</div>
+<div class="box" style="left:2130px;top:110px;width:220px;height:250px">
+  <div class="hd"><i>«script de entrada»</i><b>administrador.js</b></div>
+  <div class="c"><div>página: administrador.html</div></div>
+  <div class="c"><div>api: /administradores/</div><div style="padding-left:28px">sesion</div><div style="padding-left:28px">solicitudes</div><div style="padding-left:28px">establecimientos</div></div>
+  <div class="c wrap"><div>Revisión de afiliaciones.</div><div class="muted">11 funciones internas</div></div>
+</div>
+
+<div class="box" style="left:1630px;top:450px;width:170px;height:150px">
+  <div class="hd"><i>«librería externa»</i><b>vendor/qrcode.mjs</b></div>
+  <div class="c wrap"><div>Genera la imagen del QR del establecimiento.</div></div>
+  <div class="c"><div>+ qrcode(tipo, correccion)</div></div>
+</div>
+<div class="box" style="left:1830px;top:450px;width:520px;height:240px">
+  <div class="hd"><i>«módulo»</i><b>panel.js</b></div>
+  <div class="c wrap"><div>Piezas visuales compartidas por los tres paneles de gestión.</div></div>
+  <div class="c cols" style="grid-template-columns:1fr 1fr">
+    <div>+ crearNavegacion(alMostrar)</div><div>+ tabla(columnas, filas, pie)</div>
+    <div>+ mensaje(texto, esError, titulo)</div><div>+ cifra(etiqueta, valor, detalle, destacada)</div>
+    <div>+ estadoEn(zona, texto, esError, titulo)</div><div>+ cifraImpacto(etiqueta, valor, detalle)</div>
+    <div>+ insignia(texto, tono)</div><div>+ rangoHorario(inicio, fin)</div>
+    <div>+ insigniaLocal(estado)</div><div>+ filasDieta(restricciones)</div>
+    <div>+ banda(tono, titulo, texto, ...extra)</div><div>+ listaAvisos(avisos, acciones)</div>
+    <div>+ vacio(titulo, texto, ...acciones)</div><div>+ icono(nombre)</div>
+    <div>+ pintarIconos()</div><div>+ fecha / hora</div>
+    <div>+ tiposDocumento / estadosLocal</div><div>+ vigencias</div>
+  </div>
+</div>
+
+<!-- COMPARTIDO -->
+<div class="box" style="left:60px;top:930px;width:240px;height:150px">
+  <div class="hd"><i>«librería externa (CDN)»</i><b>SweetAlert2 11</b></div>
+  <div class="c wrap"><div>Ventanas de aviso, error y confirmación. Se carga en cada página HTML.</div></div>
+</div>
+<div class="box" style="left:560px;top:910px;width:740px;height:250px">
+  <div class="hd"><i>«módulo»</i><b>comun.js</b></div>
+  <div class="c wrap"><div>Piezas compartidas por todas las páginas. <b>Toda llamada al backend pasa por solicitar()</b>, que agrega el prefijo /api y la cookie de sesión.</div></div>
+  <div class="c cols" style="grid-template-columns:1fr 1fr 1fr">
+    <div>+ solicitar(ruta, opciones)</div><div>+ notificar(opciones)</div><div>+ dinero / fechaHora</div>
+    <div>+ el(etiqueta, props, ...hijos)</div><div>+ notificarError(error, titulo)</div><div>+ tamanios</div>
+    <div>+ esFalloDeRed(error)</div><div>+ notificarExito(titulo, texto)</div><div>+ conPunto</div>
+    <div>+ tarjetaVigente(mes)</div><div>+ notificarBreve(icon, title)</div><div>+ empresasDelivery</div>
+    <div>+ textoDelivery(compra)</div><div>+ confirmarAccion(titulo, texto)</div><div>+ esDelivery</div>
+    <div></div><div>+ aviso(texto, esError, titulo)</div><div class="muted">4 funciones internas</div>
+  </div>
+</div>
+
+<!-- BACKEND -->
+<div class="box" style="left:60px;top:1285px;width:2280px;height:100px;border:none;background:transparent">
+  <div class="chips">
+    <span>/sesion</span><span>/usuarios</span><span>/perfil</span><span>/ofertas</span><span>/compras</span><span>/notificaciones</span>
+    <span>/empresas</span><span>/establecimientos</span><span>/local/…</span><span>/administradores/…</span>
+  </div>
+  <div style="margin-top:10px;color:#333">Controladores REST del backend (ver backend/DiagramaClases.png). El frontend se sirve desde el mismo servidor: http://localhost:8080/</div>
+</div>
+
+<!-- Leyenda -->
+<div class="legend" style="left:1640px;top:890px;width:710px;height:270px">
+  <h3>Cómo leer el diagrama</h3>
+  <p><svg width="60" height="12" style="position:static;vertical-align:middle"><line x1="2" y1="6" x2="52" y2="6" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M46 1 L56 6 L46 11" fill="none" stroke="#333" stroke-width="1.4"/></svg> Dependencia «import»: el módulo de origen importa funciones del módulo de destino.</p>
+  <p><b>Flecha gruesa entre paquetes:</b> todos los módulos del paquete importan <b>comun.js</b>.</p>
+  <p><b>Cada caja:</b> nombre del archivo · páginas HTML que lo cargan o rutas de la API que llama · funciones exportadas (+), que son las que otros módulos pueden usar.</p>
+  <p><b>«script de entrada»:</b> archivo que carga directamente una página HTML. <b>«módulo»:</b> archivo que solo se usa importándolo desde otro.</p>
+  <p class="muted">Archivos en frontend/app/ (salvo js/acceso.js). Documentación detallada en frontend/documentacion/javadoc/index.html.</p>
+</div>
+
+<svg width="2400" height="1440" viewBox="0 0 2400 1440">
+  <defs>
+    <marker id="v" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#333" stroke-width="1.4"/>
+    </marker>
+    <marker id="vg" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L13 7 L1 13" fill="none" stroke="#555" stroke-width="2"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#v)">
+    <!-- portal-main -->
+    <polyline points="960,210 820,210"/>
+    <polyline points="1170,210 1310,210"/>
+    <polyline points="1065,310 1065,355 690,355 690,400"/>
+    <polyline points="870,355 870,400"/>
+    <polyline points="1065,355 1065,400"/>
+    <polyline points="1065,355 1260,355 1260,400"/>
+    <polyline points="1260,355 1420,355 1420,400"/>
+    <!-- compras -->
+    <polyline points="1000,400 1000,330 760,330 760,310"/>
+    <polyline points="1130,400 1130,330 1350,330 1350,310"/>
+    <!-- notificaciones -->
+    <polyline points="1490,400 1490,310"/>
+    <!-- consumidor y catálogo -> ofertas-portal -->
+    <polyline points="690,570 690,660"/>
+    <polyline points="870,570 870,660"/>
+    <!-- ofertas-portal -> portal -->
+    <polyline points="950,725 1550,725 1550,260 1520,260"/>
+    <!-- paneles -->
+    <polyline points="1700,360 1700,450"/>
+    <polyline points="1845,360 1845,450"/>
+    <polyline points="1995,360 1995,450"/>
+    <polyline points="2240,360 2240,450"/>
+    <!-- comun -> SweetAlert2 -->
+    <polyline points="560,1005 300,1005"/>
+    <!-- llamadas al backend -->
+    <polyline points="930,1160 930,1240"/>
+    <polyline points="420,340 420,1240"/>
+  </g>
+  <g fill="none" stroke="#555" stroke-width="3" stroke-dasharray="10 6" marker-end="url(#vg)">
+    <polyline points="500,820 500,858 640,858 640,910"/>
+    <polyline points="900,820 900,910"/>
+    <polyline points="1700,820 1700,848 1250,848 1250,910"/>
+  </g>
+</svg>
+
+<div class="lbl" style="left:428px;top:1205px">fetch directo</div>
+<div class="lbl" style="left:938px;top:1200px">solicitar() → /api/…</div>
+<div class="lbl" style="left:335px;top:985px">notificar…()</div>
+<div class="lbl" style="left:648px;top:880px">«import» comun.js</div>
+<div class="lbl" style="left:908px;top:880px">«import» comun.js</div>
+<div class="lbl" style="left:1258px;top:880px">«import» comun.js</div>
+</body>
+</html>

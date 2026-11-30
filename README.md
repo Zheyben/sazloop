@@ -4,31 +4,31 @@ Este es un proyecto académico universitario del curso "Desarrollo Web Integrado
 
 ## Diagramas
 
-Las imágenes en tamaño completo están en la carpeta [`diagramas/`](diagramas); sus archivos editables (draw.io y DBML), en [`diagramas/editables/`](diagramas/editables). Haz clic en cada imagen para verla ampliada.
+Las imágenes en tamaño completo están en la carpeta [`diagramas-png/`](diagramas-png); sus archivos editables (draw.io y DBML), en [`diagramas-png/editables/`](diagramas-png/editables). Haz clic en cada imagen para verla ampliada.
 
 ### Diagrama de casos de uso
 
 Un caso de uso por requerimiento funcional (CU/RF-01 a CU/RF-26), agrupados por módulo.
 
-![Diagrama de casos de uso](diagramas/01-Diagrama%20de%20casos%20de%20uso.png)
+![Diagrama de casos de uso](diagramas-png/01-Diagrama%20de%20casos%20de%20uso.png)
 
 ### Diagrama de clases
 
 Las 31 clases de dominio con sus atributos, métodos, relaciones y multiplicidades, organizadas en seis módulos.
 
-![Diagrama de clases](diagramas/02-Diagrama%20de%20clases.png)
+![Diagrama de clases](diagramas-png/02-Diagrama%20de%20clases.png)
 
 ### Diagrama entidad-relación
 
 Las 33 tablas de la base de datos MySQL (31 entidades y 2 tablas asociativas), con sus claves primarias y foráneas. El script de creación está en [`backend/basedatos/sazloop.sql`](backend/basedatos/sazloop.sql).
 
-![Diagrama entidad-relación](diagramas/03-Diagrama%20ER%20de%20base%20de%20datos.png)
+![Diagrama entidad-relación](diagramas-png/03-Diagrama%20ER%20de%20base%20de%20datos.png)
 
 ### Diagrama de módulos del frontend
 
 Qué módulo de JavaScript importa a cuál, qué páginas los cargan y qué rutas de la API REST consume cada uno.
 
-![Diagrama de módulos del frontend](diagramas/04-Diagrama%20de%20modulos%20del%20frontend.png)
+![Diagrama de módulos del frontend](diagramas-png/04-Diagrama%20de%20modulos%20del%20frontend.png)
 
 ## Requisitos para una computadora nueva y opciones de prueba del proyecto
 
@@ -95,12 +95,12 @@ Abre [http://localhost:8080/](http://localhost:8080/) cuando arranque Tomcat. La
 
 ## Calidad del código y pruebas automáticas
 
-El proyecto se analiza con **SonarQube** y tiene **547 pruebas automáticas**. Último análisis (27 de noviembre de 2026):
+El proyecto se analiza con **SonarQube** y tiene **561 pruebas automáticas**, todas sin fallos. Último análisis (29 de noviembre de 2026):
 
 | | Seguridad | Fiabilidad | Mantenibilidad | Cobertura de pruebas | Pruebas | Umbral de calidad |
 |---|---|---|---|---|---|---|
-| Backend | A | A | A | **98,6 %** | 239 | ✅ Passed |
-| Frontend | A | A | A | **98,3 %** | 308 | ✅ Passed |
+| Backend | A | A | A | **98,6 %** | 243 | ✅ Passed |
+| Frontend | A | A | A | **98,3 %** | 318 | ✅ Passed |
 
 ![Tarjetas de SonarQube](backend/documentacion/capturas/sonarqube-proyectos.png)
 
@@ -124,6 +124,16 @@ npm install
 npm test
 ```
 
+### Evidencias de las pruebas
+
+Los scripts que ejecutaron las pruebas, sus resultados y las capturas están en [`docs/informes/Proyecto final/reportes/`](docs/informes/Proyecto%20final/reportes):
+
+| Prueba | Reporte | Script y resultados |
+|---|---|---|
+| Funcionales (39 casos, 26 RF) | [`InformePruebasFuncionales.pdf`](docs/informes/Proyecto%20final/reportes/InformePruebasFuncionales.pdf) | [`pruebas-funcionales/`](docs/informes/Proyecto%20final/reportes/pruebas-funcionales) |
+| Penetración (OWASP ZAP y 15 ataques) | [`backend/InformePruebaSeguridad.pdf`](backend/InformePruebaSeguridad.pdf) | [`pruebas-penetracion/`](docs/informes/Proyecto%20final/reportes/pruebas-penetracion) |
+| Rendimiento (carga sobre MySQL y Core Web Vitals) | [`backend/InformePruebaRendimiento.pdf`](backend/InformePruebaRendimiento.pdf) y [`frontend/InformePruebaRendimiento.pdf`](frontend/InformePruebaRendimiento.pdf) | [`pruebas-rendimiento/`](docs/informes/Proyecto%20final/reportes/pruebas-rendimiento) |
+
 ## Entregables del proyecto final
 
 | Entregable | Backend | Frontend |
@@ -131,7 +141,7 @@ npm test
 | Código | [`backend/src/`](backend/src) | [`frontend/app/`](frontend/app), [`frontend/js/`](frontend/js) |
 | Documentación del código | [`backend/documentacion/javadoc/`](backend/documentacion/javadoc/index.html) | [`frontend/documentacion/javadoc/`](frontend/documentacion/javadoc/index.html) (JSDoc) |
 | Diagrama de clases | [`backend/DiagramaClases.png`](backend/DiagramaClases.png) | [`frontend/DiagramaClases.png`](frontend/DiagramaClases.png) (diagrama de módulos) |
-| Casos de uso y modelo ER | [`diagramas/`](diagramas) (todos los diagramas en PNG y sus editables) | |
+| Casos de uso y modelo ER | [`diagramas-png/`](diagramas-png) (todos los diagramas en PNG y sus editables) | |
 | Prueba estática de código | [`backend/InformePruebaEstaticaCodigo.pdf`](backend/InformePruebaEstaticaCodigo.pdf) | [`frontend/InformePruebaEstaticaCodigo.pdf`](frontend/InformePruebaEstaticaCodigo.pdf) |
 | Prueba de rendimiento | `backend/InformePruebaRendimiento.pdf` | `frontend/InformePruebaRendimiento.pdf` |
 | Prueba de seguridad | `backend/InformePruebaSeguridad.pdf` | `frontend/InformePruebaSeguridad.pdf` |

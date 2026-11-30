@@ -1,0 +1,17 @@
+{
+  "Cross-Domain Misconfiguration": "<b>Fuera de alcance.</b> La alerta corresponde a los servidores de cdn.jsdelivr.net (SweetAlert2) y cdnjs.cloudflare.com (animate.css), que permiten su uso desde cualquier sitio porque distribuyen librerías públicas. No afecta al servidor de Sazloop, que no habilita CORS.",
+  "Permissions Policy Header Not Set": "<b>Fuera de alcance.</b> Solo aparece en el archivo de SweetAlert2 servido por cdn.jsdelivr.net. Sazloop sí envía Permissions-Policy en todas sus respuestas (prueba PT-14).",
+  "Retrieved from Cache": "<b>Informativo, fuera de alcance.</b> Los archivos de los CDN de terceros se sirven desde su caché.",
+  "CSP: style-src unsafe-inline": "<b>Riesgo aceptado.</b> SweetAlert2 inserta los estilos de sus ventanas en tiempo de ejecución, por lo que la política permite estilos en línea. Los estilos no ejecutan código; los scripts siguen restringidos al propio sitio y a cdn.jsdelivr.net.",
+  "Insecure HTTP Method - DELETE": "<b>Falso positivo.</b> DELETE /api/sesion, /api/local/sesion y /api/administradores/sesion son el cierre de sesión de la API REST, diseñado así. Solo cierra la sesión de quien envía la cookie, y otros sitios no pueden enviarla (SameSite=Lax, sin CORS).",
+  "Cross-Origin-Embedder-Policy Header Missing or Invalid": "<b>Riesgo aceptado.</b> COEP «require-corp» bloquearía las librerías de los CDN de terceros. Sazloop no usa funciones que lo requieran (SharedArrayBuffer).",
+  "Cross-Origin-Opener-Policy Header Missing or Invalid": "<b>Corregido.</b> Se agregó Cross-Origin-Opener-Policy: same-origin al filtro CabecerasSeguridad; el escaneo de verificación ya no la reporta.",
+  "Cross-Origin-Resource-Policy Header Missing or Invalid": "<b>Corregido.</b> Se agregó Cross-Origin-Resource-Policy: same-origin al filtro CabecerasSeguridad; el escaneo de verificación ya no la reporta.",
+  "Information Disclosure - Sensitive Information in URL": "<b>Corregido.</b> Si el JavaScript no cargaba, los formularios de acceso se enviaban por GET con la contraseña en la URL. Ahora usan method=\"post\" (acceso, registro, perfil y QR); el escaneo de verificación pasa esta regla.",
+  "Modern Web Application": "<b>Informativo.</b> ZAP detecta que las pantallas se construyen con JavaScript y usa su araña AJAX para recorrerlas.",
+  "Non-Storable Content": "<b>Informativo.</b> Las respuestas de la API no se guardan en caché, que es lo correcto para datos personales.",
+  "Storable and Cacheable Content": "<b>Informativo.</b> Solo archivos públicos (robots.txt, estilos) pueden guardarse en caché.",
+  "User Agent Fuzzer": "<b>Informativo.</b> El servidor responde igual ante cualquier navegador; no hay contenido oculto por agente de usuario.",
+  "User Controllable HTML Element Attribute (Potential XSS)": "<b>Descartado.</b> Confianza baja. Los filtros de la URL se copian al formulario con la propiedad value, que no interpreta HTML; el ataque manual PT-03 confirma que no se ejecuta código inyectado.",
+  "Absence of Anti-CSRF Tokens": "<b>Riesgo aceptado.</b> Los formularios no se envían al servidor: JavaScript llama a la API con JSON. La API rechaza otros formatos y la cookie SameSite=Lax no viaja en peticiones POST desde otros sitios, lo que impide la falsificación de peticiones."
+}
